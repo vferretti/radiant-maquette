@@ -29,6 +29,17 @@ côté du titre de la liste. **À tenir synchronisée** avec la maquette et avec
   catalogue d'analyses — Téléverser et remplacer les panels de gènes du réseau ») ; c'est elle qui
   devrait conditionner l'accès à la section.
 
+## Fidélité visuelle
+
+- **Couleurs du thème QLIN** (`frontend/themes/qlin/theme.css`) : primary `#0975a2` (radiant-700),
+  texte `#09344a` (radiant-950), teintes claires radiant-50/100/200. Les autres maquettes du dépôt
+  utilisent encore l'indigo `#4f5fc3`, qui n'est pas la couleur du thème.
+- **Icônes lucide** (objet `LUCIDE` + `ic()` dans le script), comme dans Radiant — pas de
+  caractères Unicode en guise d'icônes.
+- **Suppression** = `AlertDialog` de Radiant (`alertDialog.open({ type: 'error', … })` : icône
+  CircleX, titre, description, Annuler / action destructive).
+- La comparaison garde volontairement sa forme propre (voir « Comparer » plus bas).
+
 ## Modèle actuel vs proposé
 
 Actuel (`000001_init` + `000013` + `000041`) :
@@ -54,9 +65,12 @@ Proposé par la maquette (à valider avec l'équipe back) :
 ## Parcours de la maquette
 
 - **Liste** : code + libellé FR, nb de gènes, version courante, date/auteur de la dernière version,
-  date de création. Recherche par code (y compris ancien), libellé **ou symbole de gène exact**
+  date de création. Colonnes **Panel** (par code) et **Créé le** triables avec l'icône de
+  `TableHeaderActions` de Radiant (`ArrowDownUp` atténué, toujours visible — Radiant ne l'affiche qu'au survol, jugé trop discret — → `ArrowUp` → `ArrowDown` → ordre
+  initial ; infobulle Trier / Croissant / Décroissant). Recherche par code (y compris ancien), libellé **ou symbole de gène exact**
   (« ✓ contient RYR1 »). Cases à cocher → barre de sélection (Comparer 2–4,
-  Exporter la sélection).
+  Exporter la sélection : feuilles *Panels*, *Vue combinée* + *Intersections* dès 2 panels — même
+  table que l'export de la comparaison, sans limite de 4 —, puis une feuille par panel).
 - **Ajouter** (Sheet) : code (majuscules, unique), libellés FR/EN (requis), descriptions FR/EN,
   puis liste de gènes via la modale → crée la **v1**. **Dupliquer** préremplit ce formulaire.
 - **Modifier** (Sheet à onglets) : *Informations* (formulaire) · *Gènes* (table filtrable, colonne
@@ -78,7 +92,9 @@ Proposé par la maquette (à valider avec l'équipe back) :
   dépendance) — feuille gènes (Symbole, ID Ensembl) + feuille d'infos (libellés, version, note…).
 - **Comparer** : 2–4 colonnes « panel + version » (on peut comparer **deux versions du même panel**,
   accès direct depuis l'onglet Versions). Venn (≤ 3), liste des intersections cliquable, filtres
-  Tous / Communs / Différences, matrice gènes × panels, export Excel.
+  Tous / Communs / Différences, matrice gènes × panels, export Excel. **Préférée** au `VennChart` de
+  Radiant (Analyse › Opérations sur les ensembles, monochrome, 3 ensembles max.) : essayé puis écarté
+  le 2026-12-05 à la demande de l'utilisateur.
 
 Liens directs pour la revue : `#panel=MMG`, `#edit=MMG`, `#rename=MMG` (code modifié, avertissement visible), `#versions=MMG`, `#create`, `#upload=MMG` (modale
 préremplie), `#compare=MMG,DYSM,MYOC`, `#compare=MITN@1,MITN@3`.
@@ -105,3 +121,4 @@ Générées **une fois** par `build_data.py` (non relancé — on édite le HTML
   inconnu). Faut-il que le PUT accepte aussi les anciens codes, ou qu'il refuse un code ayant
   appartenu à un autre panel ?
 - Faut-il réserver un ancien code (interdire sa réutilisation par un autre panel) ?
+
