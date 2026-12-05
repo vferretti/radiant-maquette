@@ -19,6 +19,9 @@ Chaque section vit dans son propre sous-répertoire, avec son propre `CLAUDE.md`
 - **`cnv/`** — CNV : analyse de la figure DRAGEN copy ratio / BAF / ROH du CQGC et de ses
   sources de données, en vue d'une version interactive. Pas encore de maquette ; les
   fichiers d'échantillon ne sont **pas versionnés**. Voir `cnv/CLAUDE.md`.
+- **`panel/`** — Panels de gènes : nouvelle sous-section de l'**Administration** (CRUD versionné des
+  panels, modale de gènes reprise du query builder, export Excel, comparaison de panels/versions).
+  Le référentiel HGNC (~19 k gènes) est inliné. Voir `panel/CLAUDE.md`.
 - *(à venir : autres sections — ex. `variants/`, `files/`… — chacune avec son `CLAUDE.md`.)*
 
 Claude charge automatiquement ce `CLAUDE.md` racine **plus** celui du sous-répertoire où l'on travaille : garder ici ce qui est **transversal**, mettre le **spécifique** dans le sous-répertoire de la section.

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panels de gènes · Règles d'affaire · Radiant</title>
+<style>
+  :root{--primary:#4f5fc3;--fg:#1a1d3a;--muted:#f1f5f9;--muted-fg:#64748b;--border:#e2e8f0;
+        --warn-bg:#fffbeb;--warn-bd:#fde68a;--warn-fg:#92400e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--fg);background:var(--muted);font-size:14.5px;line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+  a{color:var(--primary);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1{font-size:24px;margin:6px 0 4px}
+  .sub{color:var(--muted-fg);margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 24px;margin-bottom:14px}
+  h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  h2 .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;
+        background:#e0e7ff;color:#3730a3;font-size:13px}
+  ul{margin:0;padding-left:20px}
+  li{margin:4px 0}
+  li ul{margin-top:2px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--muted);
+       border:1px solid var(--border);border-radius:4px;padding:0 4px}
+  .tag{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;vertical-align:middle;margin-left:4px}
+  .tag.q{background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-bd)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-fg);border-radius:8px;
+        padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+  /* modèle */
+  .erd{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+  .tbl{border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:13px}
+  .tbl .hd{background:#eef2ff;color:#3730a3;font-weight:700;padding:7px 12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .tbl table{width:100%;border-collapse:collapse}
+  .tbl td{padding:5px 12px;border-top:1px solid var(--border);vertical-align:top}
+  .tbl td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;width:1%}
+  .tbl td:nth-child(2){color:var(--muted-fg);font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;width:1%}
+  .k{font-size:10.5px;font-weight:700;border-radius:3px;padding:0 4px;margin-right:4px}
+  .pk{background:#fef3c7;color:#92400e}.fk{background:#dbeafe;color:#1e40af}.uq{background:#dcfce7;color:#166534}
+  .rel{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--muted);border-radius:8px;
+       padding:10px 14px;margin:12px 0 0;white-space:pre;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="panels_radiant.html">‹ Retour à la maquette</a>
+  <h1>Panels de gènes — règles d'affaire</h1>
+  <p class="sub">Administration › Paramètres du réseau › Panels de gènes. Destiné aux développeurs.
+    Tout ce qui suit est une <b>proposition issue de la maquette</b>, à valider ; les points marqués
+    <span class="tag q">À TRANCHER</span> sont ouverts.</p>
+
+  <div class="card">
+    <h2><span class="n">1</span>Panel</h2>
+    <ul>
+      <li>Un panel est une <b>liste de gènes nommée et versionnée</b>, propre à un réseau (<code>tenant_code</code>).</li>
+      <li>Un panel est <b>autonome</b> : il n'est associé à <b>aucun cas</b> ni à <b>aucune analyse</b>.</li>
+      <li>Identifiant interne <code>panel.id</code> (entier généré) : <b>seule cible des clés étrangères</b>. Jamais de FK sur le code.</li>
+      <li><b>Code</b>
+        <ul>
+          <li>Requis, 50 caractères max., format <code>^[A-Z][A-Z0-9_-]*$</code> (la saisie est forcée en majuscules).</li>
+          <li>Unique dans le réseau, <b>sans tenir compte de la casse</b>.</li>
+          <li><b>Modifiable en tout temps</b> ; l'ancien code est conservé dans l'historique des codes et reste trouvable par la recherche.</li>
+          <li>Un ancien code peut-il être réutilisé par un autre panel ? <span class="tag q">À TRANCHER</span></li>
+        </ul></li>
+      <li><b>Libellé FR</b> et <b>libellé EN</b> : requis. <b>Description FR</b> et <b>description EN</b> : facultatives.</li>
+      <li>Modifier le code, les libellés ou les descriptions <b>ne crée pas de version</b>.</li>
+      <li>Une soumission sans changement ne fait aucune requête (comme Organisations).</li>
+      <li>Accès à la section : action <code>can_manage_analysis_catalog</code> (existe déjà, portée réseau). <span class="tag q">À TRANCHER</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Liste de gènes</h2>
+    <ul>
+      <li>Saisie par la modale existante « Téléverser une liste de gènes » (<code>UploadIdModal</code> du query builder).</li>
+      <li>Identifiants acceptés : <b>symbole HGNC</b> ou <b>Ensembl gene ID</b> (<code>ENSG…</code>), sans tenir compte de la casse.</li>
+      <li>Séparateurs : virgule, espace, retour de ligne (et tabulation dans les fichiers). Fichiers : <code>.txt</code>, <code>.csv</code>, <code>.tsv</code>.</li>
+      <li>Identifiants non reconnus : <b>ignorés</b> et listés dans l'onglet « Non correspondants ».</li>
+      <li>Doublons éliminés (un même gène soumis par symbole et par ENSG compte une fois).</li>
+      <li>Chaque gène est enregistré avec son <code>ensembl_id</code> <b>et</b> son <code>symbol</code> au moment de l'enregistrement.</li>
+      <li>Une version contient <b>au moins un gène</b>.</li>
+      <li>Reconnaître aussi les anciens symboles / alias HGNC (ex. SEPN1 → SELENON) ? <span class="tag q">À TRANCHER</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Versions</h2>
+    <ul>
+      <li>La création d'un panel crée la <b>v1</b> (note automatique « Version initiale. »).</li>
+      <li><b>Tout changement de la liste de gènes crée une nouvelle version</b> : numéro = dernier + 1, séquentiel par panel, jamais réutilisé.</li>
+      <li>Trois opérations dans la modale : <b>Ajouter</b> à la liste, <b>Retirer</b> de la liste, <b>Remplacer</b> la liste.</li>
+      <li>Les gènes ajoutés et retirés sont <b>calculés automatiquement</b> (différence avec la version précédente). Si la différence est vide : <b>aucune version</b>, simple message.</li>
+      <li>La <b>note de version</b> (motif du changement) est <b>obligatoire</b> ; la date et l'auteur sont enregistrés automatiquement.</li>
+      <li>Avertissement avant publication si ≥ 10 gènes sont retirés, ou si un remplacement retire des gènes. <span class="tag q">SEUIL PROPOSÉ</span></li>
+      <li>La version courante est celle dont le numéro est le plus élevé.</li>
+      <li>Une version publiée est <b>immuable</b> : ni modification, ni suppression individuelle, <b>ni restauration</b>.</li>
+      <li>Les anciennes versions gardent les symboles tels qu'enregistrés, même si HGNC les a renommés depuis.</li>
+      <li>L'historique sert à consulter, comparer et exporter.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>Dupliquer, supprimer</h2>
+    <ul>
+      <li><b>Dupliquer</b> crée un <b>nouveau panel</b> (nouvel ID, v1) avec les gènes de la version courante de la source. Code proposé <code>{CODE}_COPIE</code>, libellés suffixés « (copie) » ; note de v1 « Version initiale (copie de {CODE} v{n}). ».</li>
+      <li><b>Supprimer</b> : confirmation obligatoire ; supprime le panel et tout son historique de versions ; irréversible.</li>
+      <li>Vraie suppression ou archivage (suppression logique) ? <span class="tag q">À TRANCHER</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span>Recherche, export, comparaison</h2>
+    <ul>
+      <li>Recherche de la liste : code, ancien code, libellés, ou <b>symbole de gène exact</b> (« contient RYR1 »).</li>
+      <li><b>Export Excel</b> (<code>.xlsx</code>) d'une version donnée (courante par défaut) : feuille des gènes (Symbole, ID Ensembl, triée par symbole) + feuille d'informations (code, libellés, descriptions, version, date, auteur, note, nombre de gènes, date d'export). Fichier <code>panel_{CODE}_v{n}.xlsx</code>.</li>
+      <li>Export d'une <b>sélection</b> : une feuille récapitulative + une feuille par panel (version courante).</li>
+      <li><b>Comparaison</b> de 2 à 4 ensembles « panel + version », y compris deux versions d'un même panel : diagramme de Venn (jusqu'à 3), intersections, matrice gènes × ensembles, export Excel.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">6</span>Modèle de données proposé</h2>
+    <div class="erd">
+      <div class="tbl"><div class="hd">panel</div><table>
+        <tr><td><span class="k pk">PK</span>id</td><td>integer</td><td>identity — cible de toutes les FK</td></tr>
+        <tr><td><span class="k fk">FK</span>tenant_code</td><td>varchar(50)</td><td>→ tenant.code</td></tr>
+        <tr><td><span class="k uq">UQ</span>code</td><td>text</td><td>unique (lower(code), tenant_code) ; modifiable</td></tr>
+        <tr><td>name_fr</td><td>text</td><td>requis</td></tr>
+        <tr><td>name_en</td><td>text</td><td>requis</td></tr>
+        <tr><td>description_fr</td><td>text</td><td>nullable</td></tr>
+        <tr><td>description_en</td><td>text</td><td>nullable</td></tr>
+        <tr><td>created_on / created_by</td><td>timestamp / text</td><td></td></tr>
+        <tr><td>updated_on / updated_by</td><td>timestamp / text</td><td>métadonnées seulement</td></tr>
+      </table></div>
+      <div class="tbl"><div class="hd">panel_version</div><table>
+        <tr><td><span class="k pk">PK</span>id</td><td>integer</td><td>identity</td></tr>
+        <tr><td><span class="k fk">FK</span>panel_id</td><td>integer</td><td>→ panel.id (on delete cascade)</td></tr>
+        <tr><td><span class="k uq">UQ</span>version</td><td>integer</td><td>unique (panel_id, version) ; 1, 2, 3…</td></tr>
+        <tr><td>note</td><td>text</td><td>requis</td></tr>
+        <tr><td>created_on</td><td>timestamp</td><td></td></tr>
+        <tr><td>created_by</td><td>text</td><td></td></tr>
+      </table></div>
+      <div class="tbl"><div class="hd">panel_version_gene</div><table>
+        <tr><td><span class="k pk">PK</span><span class="k fk">FK</span>panel_version_id</td><td>integer</td><td>→ panel_version.id</td></tr>
+        <tr><td><span class="k pk">PK</span>ensembl_id</td><td>text</td><td>ENSG…</td></tr>
+        <tr><td>symbol</td><td>text</td><td>symbole au moment de l'enregistrement</td></tr>
+      </table></div>
+      <div class="tbl"><div class="hd">panel_code_history</div><table>
+        <tr><td><span class="k fk">FK</span>panel_id</td><td>integer</td><td>→ panel.id</td></tr>
+        <tr><td>old_code</td><td>text</td><td></td></tr>
+        <tr><td>new_code</td><td>text</td><td></td></tr>
+        <tr><td>changed_on / changed_by</td><td>timestamp / text</td><td></td></tr>
+      </table></div>
+    </div>
+<div class="rel">panel 1 ──── n panel_version 1 ──── n panel_version_gene
+panel 1 ──── n panel_code_history</div>
+    <ul style="margin-top:12px">
+      <li>Les gènes ajoutés et retirés d'une version ne sont pas stockés : ils se calculent en comparant avec la version précédente.</li>
+      <li>Pour la version courante : <code>max(version)</code> par panel (ou une colonne <code>current_version_id</code> dénormalisée sur <code>panel</code>).</li>
+      <li><b>Écarts avec le schéma actuel</b> (<code>000001_init</code>, <code>000013</code>, <code>000041</code>) :
+        <ul>
+          <li><code>panel.name</code> → <code>name_fr</code> / <code>name_en</code> ; ajout des descriptions.</li>
+          <li><code>panel_has_genes(panel_id, …)</code> → <code>panel_version_gene(panel_version_id, …)</code>.</li>
+          <li><code>analysis_catalog.panel_id</code> : non repris (aucun lien panel ↔ analyse). <span class="tag q">À TRANCHER</span> : retrait de la colonne ?</li>
+          <li><code>panel_type</code> (virtual / physical / uploaded) : non utilisé. <span class="tag q">À TRANCHER</span></li>
+          <li><code>PUT /{tenant}/gene_panels</code> (TSV en lot, identifie les panels par code) : doit-il créer une version par panel modifié et accepter les anciens codes ? <span class="tag q">À TRANCHER</span></li>
+        </ul></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">7</span>API proposée</h2>
+    <ul>
+      <li><code>GET /{tenant}/gene_panels</code> — liste (version courante, nombre de gènes) ; paramètre <code>gene</code> pour chercher par symbole.</li>
+      <li><code>POST /{tenant}/gene_panels</code> — création (métadonnées + gènes) → v1. <code>409</code> si le code existe déjà.</li>
+      <li><code>GET /{tenant}/gene_panels/{id}</code> — détail + liste des versions.</li>
+      <li><code>PATCH /{tenant}/gene_panels/{id}</code> — code, libellés, descriptions (sans nouvelle version). <code>409</code> si le code existe déjà.</li>
+      <li><code>POST /{tenant}/gene_panels/{id}/versions</code> — nouvelle liste de gènes + note → v{n+1}. Pas de version si la liste est identique.</li>
+      <li><code>GET /{tenant}/gene_panels/{id}/versions/{version}</code> — gènes d'une version.</li>
+      <li><code>DELETE /{tenant}/gene_panels/{id}</code> — suppression.</li>
+      <li>Les routes utilisent l'<b>ID interne</b>, pas le code (le code est modifiable).</li>
+      <li>Export Excel et comparaison : côté client, à partir des gènes des versions.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
