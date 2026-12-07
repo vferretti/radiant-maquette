@@ -9,6 +9,27 @@ transversales (HTML autonome, vérif headless, terminologie, partage) sont dans 
 de données proposé, API proposée), ouverte par le lien « (Voir règles d'affaire pour les dev) » à
 côté du titre de la liste. **À tenir synchronisée** avec la maquette et avec ce fichier.
 
+## Version simplifiée (`panels_radiant_simple.html`)
+
+Deuxième maquette (2026-12-07) : **sans versions, historique ni comparaison**. Règles d'affaire :
+`regles_affaires_simple.html` (liée depuis la maquette simplifiée ; renvoie aussi à la version complète).
+Dérivée de `panels_radiant.html` puis éditée directement ; **à tenir à jour séparément**.
+- Données : `PANELS_INIT` aplati — `genes` = liste de la dernière version de la maquette complète,
+  `created`/`created_by` = v1, `updated`/`updated_by` = dernière version.
+- Liste : colonnes Panel, Gènes, **Modifié le** (date + auteur), Créé le ; sélection → export seulement
+  (feuille *Panels*, *Vue combinée* + *Intersections* dès 2 panels, puis une feuille par panel).
+- Sheet : onglets Informations / Gènes (sans « Présent depuis »). Code modifiable, **ancien code non
+  conservé** (pas de `code_history`, la recherche ne trouve plus les anciens codes).
+- Modifier la liste : même modale (Ajouter / Retirer / Remplacer) → dialogue **« Enregistrer la nouvelle
+  liste de gènes ? »** (diff, avertissement de retraits, bouton « Exporter la liste actuelle »,
+  **pas de note**) → remplace la liste et met à jour `updated_*`.
+- **Version GENCODE** (`p.gencode`, 2026-12-07) : lecture seule, attribuée par le système (version du
+  référentiel ayant résolu la liste), mise à jour à chaque enregistrement des gènes (`GENCODE_CURRENT` = 49).
+  Valeurs de démo dérivées de la date de modification (`GENCODE_RELEASES`, fictif). Affichée dans l'en-tête
+  et l'onglet Informations du Sheet, et dans les exports ; pas de colonne dans la liste.
+- Modèle : `panel` + `panel_has_genes` **conservé tel quel** ; API `PUT …/gene_panels/{id}/genes`.
+- Liens de revue : `#panel=`, `#edit=`, `#rename=`, `#create`, `#upload=`.
+
 ## Où ça vit dans Radiant
 
 - **Admin** = `frontend/apps/admin/src/exploration/` : `admin-exploration.tsx` (HeaderNavigation
