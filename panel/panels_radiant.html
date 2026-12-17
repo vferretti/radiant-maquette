@@ -15,7 +15,6 @@
     --warn-bg:#fffbeb; --warn-bd:#fde68a; --warn-fg:#92400e;
     --info-bg:#eff6ff; --info-bd:#bfdbfe; --info-fg:#1e40af;
     --radius:8px;
-    --c0:#0975a2; --c1:#e07b24; --c2:#16a34a; --c3:#a21caf;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -217,26 +216,34 @@
   .ver.cur{border-color:#b7ebff;background:#f2fbff}
   .ver-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .ver-hd .v{font-weight:700;font-size:15px}
-  .ver-hd .acts{margin-left:auto;display:flex;gap:4px}
+  label.ver-hd{cursor:pointer}
+  .ver.picked{border-color:var(--primary)}
+  .ver-bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .ver-bar label{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;padding-left:17px}
   .ver .note{margin:6px 0 8px;font-size:13.5px}
   .ver .meta{font-size:12.5px;color:var(--muted-fg)}
 
   /* comparaison */
-  .cmp-sets{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-  .cset{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-left:4px solid;border-radius:8px;padding:6px 8px;background:var(--bg)}
-  .cset .dot{width:10px;height:10px;border-radius:50%}
-  .cmp-top{display:grid;grid-template-columns:400px 1fr;gap:20px;margin-bottom:16px;align-items:start}
-  .venn text{font-size:15px;font-weight:700;fill:#1e293b;cursor:pointer}
-  .venn text.zero{fill:#94a3b8;font-weight:500}
-  .venn text.on{fill:#fff}
-  .venn .lab{font-size:12px;font-weight:650;cursor:default}
-  .regions .rg{display:grid;grid-template-columns:auto 1fr 60px 120px;gap:10px;align-items:center;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px}
-  .regions .rg:hover{background:var(--muted)}
-  .regions .rg.on{background:#f2fbff;outline:1px solid #b7ebff}
-  .regions .dots{display:flex;gap:3px}
-  .regions .dots span{width:11px;height:11px;border-radius:50%;border:1.5px solid}
-  .regions .bar{height:8px;border-radius:4px;background:#b7ebff}
-  .pres{display:inline-block;width:16px;height:16px;border-radius:50%}
+  .cmp-sets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .cwrap{position:relative;display:inline-flex}
+  .cset{display:inline-flex;align-items:center;height:28px;border:1px solid #b7ebff;border-radius:6px;background:#f2fbff;font-size:12.5px}
+  .cset button{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;height:100%;display:inline-flex;align-items:center;gap:4px;border-radius:5px}
+  .cset button:hover{background:#dff6ff}
+  .cset .nm{padding:0 4px 0 8px} .cset .nm b{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cset .rm{padding:0 6px;color:var(--muted-fg)}
+  .cset svg.i{width:13px;height:13px}
+  .cwrap .menu{top:32px;left:0}
+  .menu label.mi input{margin:0}
+  .picker{width:360px;padding:8px}
+  .picker .plist{max-height:280px;overflow:auto;margin-top:6px}
+  .picker .mi .sub{overflow:hidden;text-overflow:ellipsis}
+  .mx th:first-child,.mx td:first-child{position:sticky;left:0;z-index:1}
+  .mx th:last-child,.mx td:last-child{position:sticky;right:0;z-index:1}
+  .mx td:first-child,.mx td:last-child{background:var(--bg)}
+  .mx tbody tr:hover td{background:var(--table-accent)}
+  .mx th:first-child,.mx th:last-child{z-index:2}
+  .mx th.set{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+  .pres{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--primary)}
 
   /* toast */
   #toasts{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;flex-direction:column;gap:8px}
@@ -324,7 +331,7 @@
         <div>
           <a class="sm" style="display:inline-flex;align-items:center;gap:4px" onclick="showList()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Panels de gènes</a>
           <div class="t" style="margin-top:4px">Comparaison de panels</div>
-          <div class="d">Comparez les gènes de 2 à 4 panels, ou de deux versions d'un même panel.</div>
+          <div class="d">Comparez les gènes de plusieurs panels, ou de plusieurs versions d'un même panel.</div>
         </div>
         <div class="act"><button class="btn outline" onclick="exportCompare()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Exporter (Excel)</button></div>
       </div>
@@ -424,8 +431,8 @@ function renderList() {
   const n = sel.size;
   document.getElementById('selbar').classList.toggle('hidden', n === 0);
   document.getElementById('selN').textContent = n;
-  document.getElementById('btnCmp').disabled = n < 2 || n > 4;
-  document.getElementById('selHint').textContent = n < 2 ? 'Sélectionnez au moins 2 panels pour comparer.' : n > 4 ? 'Comparaison limitée à 4 panels.' : '';
+  document.getElementById('btnCmp').disabled = n < 2;
+  document.getElementById('selHint').textContent = n < 2 ? 'Sélectionnez au moins 2 panels pour comparer.' : '';
   document.getElementById('selAll').checked = rows.length > 0 && rows.every(r => sel.has(r.p.code));
 }
 function toggleSel(c, on) { on ? sel.add(c) : sel.delete(c); renderList(); }
@@ -434,7 +441,7 @@ function clearFilters() { document.getElementById('q').value = ''; renderList();
 
 /* menus */
 let openMenuEl = null;
-function closeMenus() { document.querySelectorAll('.menu').forEach(m => { if (m.dataset.tmp) m.remove(); else m.classList.add('hidden'); }); }
+function closeMenus() { document.querySelectorAll('.menu').forEach(m => { if (m.dataset.tmp) m.remove(); else m.classList.add('hidden'); }); if (cmp) cmp.open = null; }
 function toggleMenu(id, btn) { event.stopPropagation(); const m = document.getElementById(id); const was = m.classList.contains('hidden'); closeMenus(); if (was) m.classList.remove('hidden'); }
 document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenus(); });
 function rowMenu(e, code) {
@@ -468,7 +475,7 @@ function openDuplicate(code) {
 }
 function openEdit(code, tab) {
   const p = byCode(code);
-  sheet = {mode: 'edit', code, id: p.id, tab: tab || 'info', errors: {}, gq: '',
+  sheet = {mode: 'edit', code, id: p.id, tab: tab || 'info', errors: {}, gq: '', vsel: new Set(),
     draft: {code: p.code, label_fr: p.label_fr, label_en: p.label_en, desc_fr: p.desc_fr, desc_en: p.desc_en}};
   renderSheet();
 }
@@ -539,23 +546,26 @@ function genesTab(p) {
     </div>`;
 }
 function versionsTab(p) {
-  const vs = [...p.versions].reverse(), last = cur(p).v;
-  return vs.map(v => {
-    const isCur = v.v === last, prev = p.versions[v.v - 2];
-    return `<div class="ver ${isCur ? 'cur' : ''}">
-      <div class="ver-hd"><span class="v">v${v.v}</span>${isCur ? '<span class="badge primary">Courante</span>' : ''}
+  const vs = [...p.versions].reverse(), last = cur(p).v, n = sheet.vsel.size;
+  return `<div class="ver-bar">
+      <label><input type="checkbox" ${n === vs.length ? 'checked' : ''} onchange="toggleAllVer(this.checked)"> Tout sélectionner</label>
+      <span class="muted sm">${n ? plural(n, 'version sélectionnée', 'versions sélectionnées') : 'Sélectionnez les versions à exporter.'}</span>
+      <button class="btn outline sm" style="margin-left:auto" ${n ? '' : 'disabled'} onclick="exportVersions()">${ic('download')}Exporter (Excel)</button>
+    </div>` + vs.map(v => {
+    const isCur = v.v === last;
+    return `<div class="ver ${isCur ? 'cur' : ''} ${sheet.vsel.has(v.v) ? 'picked' : ''}">
+      <label class="ver-hd"><input type="checkbox" ${sheet.vsel.has(v.v) ? 'checked' : ''} onchange="toggleVer(${v.v},this.checked)">
+        <span class="v">v${v.v}</span>${isCur ? '<span class="badge primary">Courante</span>' : ''}
         <span class="badge secondary">${plural(v.genes.length, 'gène', 'gènes')}</span>
-        <span class="meta">${v.date} · ${esc(v.author)}</span>
-        <span class="acts">
-          ${prev ? `<button class="btn ghost xs" onclick="compareVersions('${p.code}',${prev.v},${v.v})">Comparer à v${prev.v}</button>` : ''}
-          ${!isCur ? `<button class="btn ghost xs" onclick="compareVersions('${p.code}',${v.v},${last})">Comparer à la courante</button>` : ''}
-          <button class="btn ghost xs" onclick="exportPanel('${p.code}',${v.v})">${ic('download')}Excel</button>
-        </span></div>
+        <span class="meta">${v.date} · ${esc(v.author)}</span></label>
       <div class="note">${esc(v.note)}</div>
       ${v.added.length || v.removed.length ? `<div class="chips" style="margin-bottom:8px">${v.added.map(g => `<span class="chip add">+ ${g}</span>`).join('')}${v.removed.map(g => `<span class="chip rem">${g}</span>`).join('')}</div>` : ''}
     </div>`;
   }).join('');
 }
+function toggleVer(v, on) { on ? sheet.vsel.add(v) : sheet.vsel.delete(v); rerenderVersions(); }
+function toggleAllVer(on) { sheet.vsel = new Set(on ? byCode(sheet.code).versions.map(v => v.v) : []); rerenderVersions(); }
+function rerenderVersions() { const y = document.querySelector('.sheet-bd').scrollTop; renderSheet(); document.querySelector('.sheet-bd').scrollTop = y; }
 function renderSheet(keepFocus) {
   const root = document.getElementById('sheetRoot');
   if (!sheet) { root.innerHTML = ''; return; }
@@ -794,13 +804,11 @@ function askDelete(code) {
 function doDelete(code) { panels = panels.filter(p => p.code !== code); sel.delete(code); closeDlg(); closeSheet(); renderList(); toast(`Panel ${code} supprimé.`); }
 
 /* ===================== Comparaison ===================== */
-let cmp = null;   // {sets:[{code,v}], filter:'all'|'common'|'diff'|mask, q}
-const COLORS = ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)'];
-const HEX = ['#0975a2', '#e07b24', '#16a34a', '#a21caf'];
+let cmp = null;   // {sets:[{code,v}], filter:'all'|'common'|'diff', q, open:null|'#'(liste)|code, pq, all}
+const CHIPS_MAX = 8;   // au-delà : « +N autres »
 function compareSelected() { openCompare([...sel].map(c => ({code: c, v: cur(byCode(c)).v}))); }
-function compareVersions(code, a, b) { closeSheet(); openCompare([{code, v: a}, {code, v: b}]); }
 function openCompare(sets) {
-  cmp = {sets, filter: 'all', q: ''};
+  cmp = {sets, filter: 'all', q: '', open: null, pq: '', all: false};
   document.getElementById('vList').classList.add('hidden');
   document.getElementById('vCompare').classList.remove('hidden');
   renderCompare();
@@ -808,94 +816,81 @@ function openCompare(sets) {
 function showList() { cmp = null; document.getElementById('vCompare').classList.add('hidden'); document.getElementById('vList').classList.remove('hidden'); renderList(); }
 const setGenes = s => byCode(s.code).versions[s.v - 1].genes;
 const setName = s => `${s.code} v${s.v}`;
+/* Nombre d'ensembles arbitraire : présence en tableau de booléens (pas de masque de bits, limité à 31). */
 function cmpData(sel = cmp.sets) {
-  const sets = sel.map(setGenes), all = new Map();
-  sets.forEach((g, i) => g.forEach(x => all.set(x, (all.get(x) || 0) | (1 << i))));
-  const rows = [...all.entries()].map(([g, m]) => ({g, m})).sort((a, b) => a.g.localeCompare(b.g));
-  const regions = {}; rows.forEach(r => regions[r.m] = (regions[r.m] || 0) + 1);
-  return {rows, regions, full: (1 << sets.length) - 1};
+  const all = new Map();
+  sel.forEach((s, i) => setGenes(s).forEach(g => { if (!all.has(g)) all.set(g, Array(sel.length).fill(false)); all.get(g)[i] = true; }));
+  return [...all.entries()].map(([g, has]) => ({g, has, n: has.filter(Boolean).length})).sort((a, b) => a.g.localeCompare(b.g));
 }
-function regionLabel(m, sets = cmp.sets) {
-  const n = sets.length, ins = sets.filter((s, i) => m & (1 << i)).map(setName);
-  if (m === (1 << n) - 1) return 'Communs à tous';
-  if (ins.length === 1) return 'Uniquement ' + ins[0];
-  return ins.join(' ∩ ') + ' seulement';
+function setCmpFilter(f) { cmp.filter = f; renderCompare(); }
+/* ---- sélection : une étiquette par panel (menu de ses versions) + liste à cocher avec recherche ---- */
+const cmpCodes = () => [...new Set(cmp.sets.map(s => s.code))];
+function cmpOpen(e, key) { e.stopPropagation(); const was = cmp.open; closeMenus(); cmp.open = was === key ? null : key; cmp.pq = ''; renderCompare(); if (cmp.open === '#') document.getElementById('pq').focus(); }
+function cmpPanel(code, on) {
+  if (!on) cmp.sets = cmp.sets.filter(s => s.code !== code);
+  else if (!cmpCodes().includes(code)) cmp.sets.push({code, v: cur(byCode(code)).v});
 }
-function venn(d) {
-  const n = cmp.sets.length, R = d.regions, f = cmp.filter;
-  const t = (m, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="${R[m] ? '' : 'zero'}" onclick="setCmpFilter(${m})">${R[m] || 0}</text>`;
-  const hl = m => typeof f === 'number' && f === m;
-  if (n === 2) return `<svg class="venn" viewBox="0 0 400 230" width="400">
-    <circle cx="150" cy="110" r="92" fill="${HEX[0]}" fill-opacity=".14" stroke="${HEX[0]}" stroke-width="2"/>
-    <circle cx="250" cy="110" r="92" fill="${HEX[1]}" fill-opacity=".14" stroke="${HEX[1]}" stroke-width="2"/>
-    ${[[1, 105, 110], [3, 200, 110], [2, 295, 110]].map(([m, x, y]) => (hl(m) ? `<circle cx="${x}" cy="${y}" r="17" fill="#1e293b"/>` : '') + t(m, x, y)).join('')}
-    <text class="lab" x="110" y="222" text-anchor="middle" fill="${HEX[0]}">${setName(cmp.sets[0])}</text>
-    <text class="lab" x="290" y="222" text-anchor="middle" fill="${HEX[1]}">${setName(cmp.sets[1])}</text></svg>`;
-  if (n === 3) return `<svg class="venn" viewBox="0 0 400 300" width="400">
-    <circle cx="160" cy="110" r="88" fill="${HEX[0]}" fill-opacity=".13" stroke="${HEX[0]}" stroke-width="2"/>
-    <circle cx="240" cy="110" r="88" fill="${HEX[1]}" fill-opacity=".13" stroke="${HEX[1]}" stroke-width="2"/>
-    <circle cx="200" cy="180" r="88" fill="${HEX[2]}" fill-opacity=".13" stroke="${HEX[2]}" stroke-width="2"/>
-    ${[[1, 120, 85], [2, 280, 85], [4, 200, 240], [3, 200, 70], [5, 150, 165], [6, 250, 165], [7, 200, 135]].map(([m, x, y]) => (hl(m) ? `<circle cx="${x}" cy="${y}" r="17" fill="#1e293b"/>` : '') + t(m, x, y)).join('')}
-    <text class="lab" x="70" y="20" fill="${HEX[0]}">${setName(cmp.sets[0])}</text>
-    <text class="lab" x="330" y="20" text-anchor="end" fill="${HEX[1]}">${setName(cmp.sets[1])}</text>
-    <text class="lab" x="200" y="292" text-anchor="middle" fill="${HEX[2]}">${setName(cmp.sets[2])}</text></svg>`;
-  return `<div class="muted sm" style="padding:20px;border:1px dashed var(--input);border-radius:8px">Diagramme de Venn affiché jusqu'à 3 panels. Avec 4 panels, utilisez la liste des intersections ci-contre.</div>`;
+function cmpVersion(code, v, on) {   // versions d'un même panel côte à côte, en ordre croissant
+  const i = cmp.sets.findIndex(s => s.code === code), vs = cmp.sets.filter(s => s.code === code).map(s => s.v).filter(x => x !== v);
+  if (on) vs.push(v);
+  const rest = cmp.sets.filter(s => s.code !== code);
+  rest.splice(i, 0, ...vs.sort((a, b) => a - b).map(x => ({code, v: x}))); cmp.sets = rest;
 }
-function setCmpFilter(f) { cmp.filter = (cmp.filter === f && typeof f === 'number') ? 'all' : f; renderCompare(); }
+const pickMatch = p => [p.code, p.label_fr, p.label_en].join(' ').toUpperCase().includes(cmp.pq.trim().toUpperCase());
+function cmpPickAll(on) { panels.filter(pickMatch).forEach(p => cmpPanel(p.code, on)); renderCompare(); }
+function cmpPickFilter(v) {   // filtre sans nouveau rendu : le champ garde le focus
+  cmp.pq = v; document.querySelectorAll('#plist .mi').forEach(el => el.classList.toggle('hidden', !pickMatch(byCode(el.dataset.code))));
+  const shown = panels.filter(pickMatch), codes = cmpCodes();
+  document.getElementById('pickAll').checked = shown.length > 0 && shown.every(p => codes.includes(p.code));
+}
+function chip(code) {
+  const p = byCode(code), vs = cmp.sets.filter(s => s.code === code).map(s => s.v);
+  return `<span class="cwrap"><span class="cset">
+      <button class="nm" title="${esc(p.code)} — ${esc(p.label_fr)} · choisir les versions" onclick="cmpOpen(event,'${code}')"><b>${esc(code)}</b> ${vs.map(v => 'v' + v).join(', ')}${ic('chevronDown')}</button>
+      <button class="rm" aria-label="Retirer ${esc(code)}" onclick="cmpPanel('${code}',false);renderCompare()">${ic('x')}</button></span>
+    ${cmp.open === code ? `<div class="menu">${[...p.versions].reverse().map(v => `<label class="mi"><input type="checkbox" ${vs.includes(v.v) ? 'checked' : ''} onchange="cmpVersion('${code}',${v.v},this.checked);renderCompare()">
+      v${v.v}${v.v === cur(p).v ? ' (courante)' : ''} <span class="muted sm">${v.date} · ${v.genes.length} gènes</span></label>`).join('')}</div>` : ''}</span>`;
+}
+function picker(codes) {
+  const shown = panels.filter(pickMatch);
+  return `<span class="cwrap"><button class="btn outline xs" onclick="cmpOpen(event,'#')">Choisir les panels (${codes.length})${ic('chevronDown')}</button>
+    ${cmp.open === '#' ? `<div class="menu picker">
+      <input class="inp sm" id="pq" placeholder="Rechercher un panel" value="${esc(cmp.pq)}" oninput="cmpPickFilter(this.value)">
+      <label class="mi"><input type="checkbox" id="pickAll" ${shown.length && shown.every(p => codes.includes(p.code)) ? 'checked' : ''} onchange="cmpPickAll(this.checked)">Tout sélectionner</label>
+      <div class="msep"></div>
+      <div class="plist" id="plist" style="margin-top:0">${panels.map(p => `<label class="mi ${pickMatch(p) ? '' : 'hidden'}" data-code="${esc(p.code)}"><input type="checkbox" ${codes.includes(p.code) ? 'checked' : ''} onchange="cmpPanel('${p.code}',this.checked);renderCompare()"><b>${esc(p.code)}</b><span class="sub">${esc(p.label_fr)}</span></label>`).join('')}</div>
+    </div>` : ''}</span>`;
+}
 function renderCompare(keepFocus) {
-  const d = cmpData(), n = cmp.sets.length, f = cmp.filter, max = Math.max(...Object.values(d.regions), 1);
-  const html = (s, i) => {
-    const p = byCode(s.code);
-    return `<div class="cset" style="border-left-color:${HEX[i]}">
-      <select class="sel" onchange="cmp.sets[${i}].code=this.value;cmp.sets[${i}].v=cur(byCode(this.value)).v;cmp.filter='all';renderCompare()">
-        ${panels.map(x => `<option ${x.code === s.code ? 'selected' : ''}>${x.code}</option>`).join('')}</select>
-      <select class="sel" onchange="cmp.sets[${i}].v=+this.value;cmp.filter='all';renderCompare()">
-        ${[...p.versions].reverse().map(v => `<option value="${v.v}" ${v.v === s.v ? 'selected' : ''}>v${v.v}${v.v === cur(p).v ? ' (courante)' : ''}</option>`).join('')}</select>
-      <span class="muted sm">${setGenes(s).length} gènes</span>
-      ${n > 2 ? `<button class="btn ghost icon xs" title="Retirer" onclick="cmp.sets.splice(${i},1);cmp.filter='all';renderCompare()">${ic('x')}</button>` : ''}
-    </div>`;
-  };
-  const regs = Object.keys(d.regions).map(Number).sort((a, b) => (a === d.full ? -1 : b === d.full ? 1 : d.regions[b] - d.regions[a]));
-  const nCommon = d.regions[d.full] || 0;
+  const y = document.getElementById('plist')?.scrollTop || 0;
+  const rows0 = cmpData(), n = cmp.sets.length, f = cmp.filter, codes = cmpCodes();
+  const chips = cmp.all ? codes : codes.slice(0, CHIPS_MAX), more = codes.length - CHIPS_MAX;
+  const nCommon = rows0.filter(r => r.n === n).length;
   const q = cmp.q.toUpperCase();
-  const rows = d.rows.filter(r => (f === 'all' || (f === 'common' ? r.m === d.full : f === 'diff' ? r.m !== d.full : r.m === f)) && (!q || r.g.includes(q)));
-  document.getElementById('cmpBody').innerHTML = `
-    <div class="cmp-sets">${cmp.sets.map(html).join('')}
-      ${n < 4 ? `<button class="btn outline sm" onclick="addCmpSet()">+ Ajouter un panel</button>` : ''}</div>
-    <div class="cmp-top">
-      <div>${venn(d)}</div>
-      <div class="regions"><div class="lbl">Intersections</div>
-        ${regs.map(m => `<div class="rg ${f === m ? 'on' : ''}" onclick="setCmpFilter(${m})">
-          <span class="dots">${cmp.sets.map((s, i) => `<span style="border-color:${HEX[i]};background:${m & (1 << i) ? HEX[i] : 'transparent'}"></span>`).join('')}</span>
-          <span>${regionLabel(m)}</span><b class="num">${d.regions[m]}</b>
-          <span><span class="bar" style="display:block;width:${Math.max(4, 120 * d.regions[m] / max)}px"></span></span></div>`).join('')}
-      </div>
-    </div>
+  const rows = rows0.filter(r => (f === 'all' || (f === 'common' ? r.n === n : r.n !== n)) && (!q || r.g.toUpperCase().includes(q)));
+  const bar = `<div class="cmp-sets">${picker(codes)}${chips.map(chip).join('')}
+      ${more > 0 ? `<button class="btn link xs" onclick="cmp.all=!cmp.all;renderCompare()">${cmp.all ? 'Réduire' : `+${more} autre${more > 1 ? 's' : ''}`}</button>` : ''}</div>`;
+  document.querySelector('#vCompare .card-hd .act button').disabled = !n;
+  document.getElementById('cmpBody').innerHTML = !n ? bar + `<div class="muted" style="border:1px dashed var(--input);border-radius:8px;padding:28px;text-align:center">Choisissez au moins un panel.</div>` : bar + `
     <div class="filters">
       <div class="stabs" style="margin:0">
-        <button class="${f === 'all' ? 'on' : ''}" onclick="setCmpFilter('all')">Tous (${d.rows.length})</button>
+        <button class="${f === 'all' ? 'on' : ''}" onclick="setCmpFilter('all')">Tous (${rows0.length})</button>
         <button class="${f === 'common' ? 'on' : ''}" onclick="setCmpFilter('common')">Communs à tous (${nCommon})</button>
-        <button class="${f === 'diff' ? 'on' : ''}" onclick="setCmpFilter('diff')">Différences (${d.rows.length - nCommon})</button>
+        <button class="${f === 'diff' ? 'on' : ''}" onclick="setCmpFilter('diff')">Différences (${rows0.length - nCommon})</button>
       </div>
-      ${typeof f === 'number' ? `<span class="badge primary">${regionLabel(f)} <a onclick="setCmpFilter('all')" style="margin-left:4px;display:inline-flex">${ic('x')}</a></span>` : ''}
       <div class="inp-wrap" style="width:220px;margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input class="inp sm" id="cq" placeholder="Filtrer les gènes" value="${esc(cmp.q)}" oninput="cmp.q=this.value;renderCompare(true)"></div>
     </div>
     <div class="tbl-wrap" style="max-height:520px">
-      <table class="dt"><thead><tr><th>Symbole</th><th>ID Ensembl</th>
-        ${cmp.sets.map((s, i) => `<th class="ctr" style="color:${HEX[i]}">${setName(s)}</th>`).join('')}<th class="ctr">Présence</th></tr></thead>
+      <table class="dt mx"><thead><tr><th>Symbole</th><th>ID Ensembl</th>
+        ${cmp.sets.map(s => `<th class="ctr set" title="${esc(setName(s))} — ${esc(byCode(s.code).label_fr)}">${esc(setName(s))}<div class="muted" style="font-weight:400;font-size:12px">${plural(setGenes(s).length, 'gène', 'gènes')}</div></th>`).join('')}<th class="ctr">Présence</th></tr></thead>
       <tbody>${rows.map(r => `<tr><td><b>${r.g}</b></td><td class="mono">${ensOf(r.g) || '<span class="muted" title="Symbole retiré ou renommé par HGNC">—</span>'}</td>
-        ${cmp.sets.map((s, i) => `<td class="ctr">${r.m & (1 << i) ? `<span class="pres" style="background:${HEX[i]}"></span>` : '<span class="muted">·</span>'}</td>`).join('')}
-        <td class="ctr sm">${popcount(r.m)}/${n}</td></tr>`).join('') || `<tr><td colspan="${n + 3}" class="ctr muted" style="padding:20px">Aucun gène.</td></tr>`}</tbody></table>
+        ${r.has.map(h => `<td class="ctr">${h ? '<span class="pres"></span>' : '<span class="muted">·</span>'}</td>`).join('')}
+        <td class="ctr sm">${r.n}/${n}</td></tr>`).join('') || `<tr><td colspan="${n + 3}" class="ctr muted" style="padding:20px">Aucun gène.</td></tr>`}</tbody></table>
     </div>
     <div class="tbl-foot">${rows.length} gène(s) affiché(s)</div>`;
+  const pl = document.getElementById('plist'); if (pl) pl.scrollTop = y;
   if (keepFocus) { const i = document.getElementById('cq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
-}
-const popcount = m => m.toString(2).split('1').length - 1;
-function addCmpSet() {
-  const used = new Set(cmp.sets.map(s => s.code));
-  const p = panels.find(x => !used.has(x.code)) || panels[0];
-  cmp.sets.push({code: p.code, v: cur(p).v}); cmp.filter = 'all'; renderCompare();
 }
 
 /* ===================== Export Excel (.xlsx minimal, sans dépendance) ===================== */
@@ -942,39 +937,34 @@ function xlsx(sheets, filename) {   // sheets: [{name, rows, widths}]
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast(`Fichier ${filename} téléchargé.`, 'info');
 }
-function panelSheets(p, v) {
-  const ver = p.versions[v - 1];
-  return [
-    {name: `${p.code} v${v}`, widths: [14, 20], rows: [['Symbole', 'ID Ensembl'], ...[...ver.genes].sort().map(g => [g, ensOf(g)])]},
-    {name: `${p.code} v${v} - info`, widths: [20, 90], rows: [['Champ', 'Valeur'], ['Code', p.code], ['Libellé (FR)', p.label_fr], ['Libellé (EN)', p.label_en],
-      ['Description (FR)', p.desc_fr], ['Description (EN)', p.desc_en], ['Version', `v${v}`], ['Date de la version', ver.date], ['Auteur', ver.author],
-      ['Note de version', ver.note], ['Nombre de gènes', ver.genes.length], ['Exporté le', TODAY]]},
-  ];
+/* Export unique : tous les boutons (menu de ligne, onglets Gènes et Versions, sélection, comparaison)
+   passent par exportSets → mêmes feuilles, même ordre, quel que soit l'emplacement du bouton.
+   sets : [{code, v}] ; feuilles : Panels · Vue combinée (dès 2 ensembles) · une feuille de gènes par ensemble. */
+function exportSets(sets) {
+  sets = sets.filter((s, i) => sets.findIndex(x => x.code === s.code && x.v === s.v) === i);   // même panel + version choisi deux fois
+  const info = sets.map(s => { const p = byCode(s.code), ver = p.versions[s.v - 1];
+    return [p.code, `v${s.v}`, p.label_fr, p.label_en, p.desc_fr, p.desc_en, ver.date, ver.author, ver.note, ver.genes.length]; });
+  const file = sets.length > 5 ? `panels_${sets.length}_ensembles_${TODAY}` : (sets.length > 1 ? 'panels_' : 'panel_') + sets.map(s => `${s.code}_v${s.v}`).join('_');
+  const used = new Set(['PANELS', 'VUE COMBINÉE']);   // noms de feuilles : 31 caractères max., uniques sans égard à la casse
+  const tab = s => { for (let k = 1; ; k++) { const suf = ` v${s.v}` + (k > 1 ? ` (${k})` : ''), t = s.code.slice(0, 31 - suf.length) + suf; if (!used.has(t.toUpperCase())) { used.add(t.toUpperCase()); return t; } } };
+  xlsx([
+    {name: 'Panels', widths: [12, 10, 45, 45, 60, 60, 18, 20, 60, 10], rows: [['Code', 'Version', 'Libellé (FR)', 'Libellé (EN)', 'Description (FR)', 'Description (EN)',
+      'Date de la version', 'Auteur', 'Note de version', 'Gènes'], ...info]},
+    ...(sets.length > 1 ? [combinedSheet(sets)] : []),
+    ...sets.map(s => ({name: tab(s), widths: [14, 20], rows: [['Symbole', 'ID Ensembl'], ...[...setGenes(s)].sort().map(g => [g, ensOf(g)])]})),
+  ], file + '.xlsx');
 }
-function exportPanel(code, v) { const p = byCode(code); v = v || cur(p).v; xlsx(panelSheets(p, v), `panel_${code}_v${v}.xlsx`); }
-/* Matrice gènes × ensembles (même table que l'outil de comparaison) + décompte des intersections. */
-function combinedSheets(sets, name) {
-  const d = cmpData(sets), names = sets.map(setName);
-  return [
-    {name, widths: [14, 20, ...names.map(() => 12), 10, 40],
-     rows: [['Symbole', 'ID Ensembl', ...names, 'Présence', 'Intersection'],
-       ...d.rows.map(r => [r.g, ensOf(r.g), ...sets.map((s, i) => r.m & (1 << i) ? 1 : 0), `${popcount(r.m)}/${names.length}`, regionLabel(r.m, sets)])]},
-    {name: 'Intersections', widths: [50, 10], rows: [['Intersection', 'Gènes'],
-       ...Object.entries(d.regions).sort((a, b) => b[1] - a[1]).map(([m, n]) => [regionLabel(+m, sets), n])]},
-  ];
+/* Matrice gènes × ensembles (même table que l'outil de comparaison). */
+function combinedSheet(sets) {
+  const names = sets.map(setName);
+  return {name: 'Vue combinée', widths: [14, 20, ...names.map(() => 12), 10],
+    rows: [['Symbole', 'ID Ensembl', ...names, 'Présence'],
+      ...cmpData(sets).map(r => [r.g, ensOf(r.g), ...r.has.map(Number), `${r.n}/${names.length}`])]};
 }
-function exportSelection() {
-  const ps = [...sel].map(byCode), sets = ps.map(p => ({code: p.code, v: cur(p).v}));
-  xlsx([{name: 'Panels', widths: [12, 45, 45, 10, 10, 12], rows: [['Code', 'Libellé (FR)', 'Libellé (EN)', 'Version', 'Gènes', 'Date'],
-      ...ps.map(p => [p.code, p.label_fr, p.label_en, `v${cur(p).v}`, cur(p).genes.length, cur(p).date])]},
-    ...(ps.length > 1 ? combinedSheets(sets, 'Vue combinée') : []),
-    ...ps.map(p => ({name: `${p.code} v${cur(p).v}`, widths: [14, 20], rows: [['Symbole', 'ID Ensembl'], ...[...cur(p).genes].sort().map(g => [g, ensOf(g)])]}))],
-    `panels_${ps.map(p => p.code).join('_')}.xlsx`.slice(0, 120));
-}
-function exportCompare() {
-  const names = cmp.sets.map(setName);
-  xlsx(combinedSheets(cmp.sets, 'Comparaison'), `comparaison_${names.join('_').replace(/ /g, '')}.xlsx`);
-}
+const exportPanel = (code, v) => exportSets([{code, v: v || cur(byCode(code)).v}]);
+const exportSelection = () => exportSets([...sel].map(code => ({code, v: cur(byCode(code)).v})));
+const exportVersions = () => exportSets([...sheet.vsel].sort((a, b) => a - b).map(v => ({code: sheet.code, v})));
+const exportCompare = () => exportSets(cmp.sets);
 
 /* ===================== Utilitaires ===================== */
 function dlg(html, small) {
@@ -987,6 +977,7 @@ function toast(msg, kind) {
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (cmp?.open) { closeMenus(); return; }
   if (document.getElementById('dlgRoot').innerHTML) closeDlg(); else if (sheet) closeSheet();
 });
 

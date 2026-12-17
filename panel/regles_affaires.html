@@ -96,7 +96,8 @@
       <li>La version courante est celle dont le numéro est le plus élevé.</li>
       <li>Une version publiée est <b>immuable</b> : ni modification, ni suppression individuelle, <b>ni restauration</b>.</li>
       <li>Les anciennes versions gardent les symboles tels qu'enregistrés, même si HGNC les a renommés depuis.</li>
-      <li>L'historique sert à consulter, comparer et exporter.</li>
+      <li>L'historique sert à consulter et à exporter : chaque version est <b>sélectionnable</b>, et un seul bouton « Exporter (Excel) » au haut de la liste exporte la sélection (inactif si rien n'est sélectionné), au format commun (section 5).</li>
+      <li>Pour comparer deux versions à l'écran : outil de comparaison, en cochant plusieurs versions dans le menu du panel.</li>
     </ul>
   </div>
 
@@ -114,9 +115,20 @@
     <ul>
       <li>Recherche de la liste : code, ancien code, libellés, ou <b>symbole de gène exact</b> (« contient RYR1 »).</li>
       <li>Tri de la liste sur <b>Panel</b> (code) et <b>Créé le</b> : croissant → décroissant → retour à l'ordre par défaut.</li>
-      <li><b>Export Excel</b> (<code>.xlsx</code>) d'une version donnée (courante par défaut) : feuille des gènes (Symbole, ID Ensembl, triée par symbole) + feuille d'informations (code, libellés, descriptions, version, date, auteur, note, nombre de gènes, date d'export). Fichier <code>panel_{CODE}_v{n}.xlsx</code>.</li>
-      <li>Export d'une <b>sélection</b> (versions courantes) : feuille <i>Panels</i> (récapitulatif) ; à partir de 2 panels, feuille <i>Vue combinée</i> (même table que la comparaison : un gène par ligne, une colonne 1/0 par panel, présence n/k, intersection) et feuille <i>Intersections</i> (nombre de gènes par intersection) ; puis une feuille par panel.</li>
-      <li><b>Comparaison</b> de 2 à 4 ensembles « panel + version », y compris deux versions d'un même panel : diagramme de Venn (jusqu'à 3), intersections, matrice gènes × ensembles, export Excel.</li>
+      <li><b>Export Excel</b> (<code>.xlsx</code>) : <b>même contenu quel que soit l'emplacement du bouton</b> (menu d'un panel, onglets Gènes et Versions, sélection dans la liste, comparaison). L'export porte sur un ou plusieurs ensembles « panel + version » (version courante par défaut) :
+        <ul>
+          <li>feuille <i>Panels</i> : une ligne par ensemble (dans l'ordre : code, version, libellés, descriptions, date de la version, auteur, note, nombre de gènes) ;</li>
+          <li>feuille <i>Vue combinée</i>, à partir de 2 ensembles : un gène par ligne, une colonne 1/0 par ensemble, présence n/k ;</li>
+          <li>une feuille par ensemble : Symbole, ID Ensembl, triée par symbole.</li>
+        </ul></li>
+      <li>L'export contient toujours <b>tous les gènes</b> : les filtres affichés à l'écran ne s'y appliquent pas. Un même ensemble choisi deux fois n'est exporté qu'une fois.</li>
+      <li>Fichier : <code>panel_{CODE}_v{n}.xlsx</code>, ou <code>panels_{CODE}_v{n}_{CODE}_v{n}….xlsx</code> pour 2 à 5 ensembles, et <code>panels_{nombre}_ensembles_{date}.xlsx</code> au-delà. <b>Aucune limite</b> au nombre d'ensembles exportés.</li>
+      <li><b>Comparaison</b> d'un <b>nombre quelconque</b> d'ensembles « panel + version » (à partir de 2 panels cochés dans la liste)
+        <ul>
+          <li>Choix des panels : liste à cocher avec recherche ; chaque panel retenu est une étiquette compacte. Au-delà de 8, les autres sont repliés (« +N autres »).</li>
+          <li>Versions : le menu de l'étiquette permet de cocher une ou <b>plusieurs versions d'un même panel</b> ; version courante par défaut.</li>
+          <li>Tableau gènes × ensembles avec les décomptes <b>Tous</b> / <b>Communs à tous</b> / <b>Différences</b> (qui servent aussi de filtres), filtre par gène et export Excel. Défilement horizontal ; colonnes Symbole et Présence toujours visibles.</li>
+        </ul></li>
     </ul>
   </div>
 

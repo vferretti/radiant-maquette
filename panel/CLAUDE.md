@@ -89,14 +89,14 @@ Proposé par la maquette (à valider avec l'équipe back) :
   date de création. Colonnes **Panel** (par code) et **Créé le** triables avec l'icône de
   `TableHeaderActions` de Radiant (`ArrowDownUp` atténué, toujours visible — Radiant ne l'affiche qu'au survol, jugé trop discret — → `ArrowUp` → `ArrowDown` → ordre
   initial ; infobulle Trier / Croissant / Décroissant). Recherche par code (y compris ancien), libellé **ou symbole de gène exact**
-  (« ✓ contient RYR1 »). Cases à cocher → barre de sélection (Comparer 2–4,
-  Exporter la sélection : feuilles *Panels*, *Vue combinée* + *Intersections* dès 2 panels — même
-  table que l'export de la comparaison, sans limite de 4 —, puis une feuille par panel).
+  (« ✓ contient RYR1 »). Cases à cocher → barre de sélection (Comparer dès 2,
+  Exporter la sélection).
 - **Ajouter** (Sheet) : code (majuscules, unique), libellés FR/EN (requis), descriptions FR/EN,
   puis liste de gènes via la modale → crée la **v1**. **Dupliquer** préremplit ce formulaire.
 - **Modifier** (Sheet à onglets) : *Informations* (formulaire) · *Gènes* (table filtrable, colonne
   « Présent depuis vN », Exporter, Modifier la liste) · *Versions* (historique, note, gènes
-  +ajoutés / −retirés, comparer, exporter une version).
+  +ajoutés / −retirés ; cases à cocher + un seul bouton « Exporter (Excel) » en haut, via `exportSets` ;
+  plus de liens « Comparer… » / « Excel » par version depuis le 2026-12-17).
 - **Pas de restauration** d'une ancienne version (décision du 2026-12-05) : l'historique sert à
   consulter, comparer et exporter.
 - **Modifier la liste** : la modale de Radiant **+ un segment ajouté** (Ajouter / Retirer / Remplacer
@@ -110,12 +110,17 @@ Proposé par la maquette (à valider avec l'équipe back) :
   recherche de la liste les retrouve.
 - **Supprimer** : confirmation destructive (panel et historique de versions supprimés).
 - **Exporter (Excel)** : vrai `.xlsx` généré dans le navigateur (writer zip « stored » maison, sans
-  dépendance) — feuille gènes (Symbole, ID Ensembl) + feuille d'infos (libellés, version, note…).
-- **Comparer** : 2–4 colonnes « panel + version » (on peut comparer **deux versions du même panel**,
-  accès direct depuis l'onglet Versions). Venn (≤ 3), liste des intersections cliquable, filtres
-  Tous / Communs / Différences, matrice gènes × panels, export Excel. **Préférée** au `VennChart` de
-  Radiant (Analyse › Opérations sur les ensembles, monochrome, 3 ensembles max.) : essayé puis écarté
-  le 2026-12-05 à la demande de l'utilisateur.
+  dépendance). **Contenu identique quel que soit le bouton** (demande du 2026-12-17) : tout passe par
+  `exportSets([{code, v}])` → *Panels* (métadonnées, une ligne par ensemble), *Vue combinée* dès 2
+  ensembles, puis une feuille de gènes par ensemble. Plus de feuille *Intersections* ni « info »,
+  ni de colonne « Intersection » dans la *Vue combinée*.
+- **Comparer** : **nombre quelconque** d'ensembles « panel + version » (limite de 4 levée le 2026-12-17).
+  Sélection compacte : bouton « Choisir les panels (N) » (liste à cocher + recherche) et une étiquette par
+  panel, dont le menu coche une ou plusieurs **versions** ; repli au-delà de 8 (`CHIPS_MAX`). Une seule
+  couleur (plus de couleur par panel). Sous les sélecteurs : tableau gènes × panels avec les
+  décomptes-filtres Tous / Communs à tous / Différences, filtre par gène, export Excel. Le **diagramme de
+  Venn et la liste des intersections ont été retirés** de l'écran le 2026-12-17 à la demande de
+  l'utilisateur (ne pas les remettre).
 
 Liens directs pour la revue : `#panel=MMG`, `#edit=MMG`, `#rename=MMG` (code modifié, avertissement visible), `#versions=MMG`, `#create`, `#upload=MMG` (modale
 préremplie), `#compare=MMG,DYSM,MYOC`, `#compare=MITN@1,MITN@3`.
