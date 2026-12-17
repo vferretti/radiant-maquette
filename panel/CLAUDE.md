@@ -9,27 +9,6 @@ transversales (HTML autonome, vérif headless, terminologie, partage) sont dans 
 de données proposé, API proposée), ouverte par le lien « (Voir règles d'affaire pour les dev) » à
 côté du titre de la liste. **À tenir synchronisée** avec la maquette et avec ce fichier.
 
-## Version simplifiée (`panels_radiant_simple.html`)
-
-Deuxième maquette (2026-12-07) : **sans versions, historique ni comparaison**. Règles d'affaire :
-`regles_affaires_simple.html` (liée depuis la maquette simplifiée ; renvoie aussi à la version complète).
-Dérivée de `panels_radiant.html` puis éditée directement ; **à tenir à jour séparément**.
-- Données : `PANELS_INIT` aplati — `genes` = liste de la dernière version de la maquette complète,
-  `created`/`created_by` = v1, `updated`/`updated_by` = dernière version.
-- Liste : colonnes Panel, Gènes, **Modifié le** (date + auteur), Créé le ; sélection → export seulement
-  (feuille *Panels*, *Vue combinée* + *Intersections* dès 2 panels, puis une feuille par panel).
-- Sheet : onglets Informations / Gènes (sans « Présent depuis »). Code modifiable, **ancien code non
-  conservé** (pas de `code_history`, la recherche ne trouve plus les anciens codes).
-- Modifier la liste : même modale (Ajouter / Retirer / Remplacer) → dialogue **« Enregistrer la nouvelle
-  liste de gènes ? »** (diff, avertissement de retraits, bouton « Exporter la liste actuelle »,
-  **pas de note**) → remplace la liste et met à jour `updated_*`.
-- **Version GENCODE** (`p.gencode`, 2026-12-07) : lecture seule, attribuée par le système (version du
-  référentiel ayant résolu la liste), mise à jour à chaque enregistrement des gènes (`GENCODE_CURRENT` = 49).
-  Valeurs de démo dérivées de la date de modification (`GENCODE_RELEASES`, fictif). Affichée dans l'en-tête
-  et l'onglet Informations du Sheet, et dans les exports ; pas de colonne dans la liste.
-- Modèle : `panel` + `panel_has_genes` **conservé tel quel** ; API `PUT …/gene_panels/{id}/genes`.
-- Liens de revue : `#panel=`, `#edit=`, `#rename=`, `#create`, `#upload=`.
-
 ## Où ça vit dans Radiant
 
 - **Admin** = `frontend/apps/admin/src/exploration/` : `admin-exploration.tsx` (HeaderNavigation
@@ -76,22 +55,24 @@ Proposé par la maquette (à valider avec l'équipe back) :
 - **Code modifiable** : les clés étrangères (versions du panel) pointent sur l'**ID interne**
   `panel.id` (déjà un entier identity), jamais sur `code`. Le code
   reste unique par réseau (insensible à la casse) mais n'est qu'un identifiant lisible.
-- `name` → **`name_fr` / `name_en`** ; ajout **`description_fr` / `description_en`**.
+- **Une seule langue** pour le libellé et la description, au choix de l'administrateur (décision du
+  2026-12-17, remplace les champs FR/EN) : `name` conservé, ajout de **`description`** ; langue non
+  enregistrée, texte affiché tel quel. `build_data.py` génère encore les champs FR/EN (non relancé).
 - **Versions** : `panel_version(panel_id, version, created_on, created_by, note)` et
   `panel_has_genes` rattaché à la **version** plutôt qu'au panel. Seul un **changement de la liste de
-  gènes** crée une version ; libellés/descriptions se corrigent sans version.
+  gènes** crée une version ; libellé/description se corrigent sans version.
 - CRUD unitaire (`POST/PATCH/DELETE /{tenant}/gene_panels/{code}`, `POST …/versions`), à côté du PUT
   en lot existant.
 
 ## Parcours de la maquette
 
-- **Liste** : code + libellé FR, nb de gènes, version courante, date/auteur de la dernière version,
+- **Liste** : code + libellé, nb de gènes, version courante, date/auteur de la dernière version,
   date de création. Colonnes **Panel** (par code) et **Créé le** triables avec l'icône de
   `TableHeaderActions` de Radiant (`ArrowDownUp` atténué, toujours visible — Radiant ne l'affiche qu'au survol, jugé trop discret — → `ArrowUp` → `ArrowDown` → ordre
   initial ; infobulle Trier / Croissant / Décroissant). Recherche par code (y compris ancien), libellé **ou symbole de gène exact**
   (« ✓ contient RYR1 »). Cases à cocher → barre de sélection (Comparer dès 2,
   Exporter la sélection).
-- **Ajouter** (Sheet) : code (majuscules, unique), libellés FR/EN (requis), descriptions FR/EN,
+- **Ajouter** (Sheet) : code (majuscules, unique), libellé (requis), description,
   puis liste de gènes via la modale → crée la **v1**. **Dupliquer** préremplit ce formulaire.
 - **Modifier** (Sheet à onglets) : *Informations* (formulaire) · *Gènes* (table filtrable, colonne
   « Présent depuis vN », Exporter, Modifier la liste) · *Versions* (historique, note, gènes
@@ -102,7 +83,7 @@ Proposé par la maquette (à valider avec l'équipe back) :
 - **Modifier la liste** : la modale de Radiant **+ un segment ajouté** (Ajouter / Retirer / Remplacer
   la liste) → dialogue **« Publier une nouvelle version ? »** (vN → vN+1, diff, avertissement si
   beaucoup de retraits, **note de version obligatoire**). Aucun changement → toast, pas de version.
-- **Code et ID interne** : le code se modifie dans l'onglet Informations comme les libellés (pas de
+- **Code et ID interne** : le code se modifie dans l'onglet Informations comme le libellé (pas de
   nouvelle version). L'ID interne est affiché (en-tête du Sheet + sous le champ). Changer le code
   affiche un avertissement : l'historique des versions reste rattaché, mais les **exports déjà faits** et les
   **fichiers TSV du `PUT /gene_panels`** (qui identifie les panels par code) doivent suivre. Les

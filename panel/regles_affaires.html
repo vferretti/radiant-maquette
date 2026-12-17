@@ -63,8 +63,12 @@
           <li><b>Modifiable en tout temps</b> ; l'ancien code est conservé dans l'historique des codes et reste trouvable par la recherche.</li>
           <li>Un ancien code peut-il être réutilisé par un autre panel ? <span class="tag q">À TRANCHER</span></li>
         </ul></li>
-      <li><b>Libellé FR</b> et <b>libellé EN</b> : requis. <b>Description FR</b> et <b>description EN</b> : facultatives.</li>
-      <li>Modifier le code, les libellés ou les descriptions <b>ne crée pas de version</b>.</li>
+      <li><b>Libellé</b> : requis. <b>Description</b> : facultative.
+        <ul>
+          <li><b>Une seule langue</b>, au choix de l'administrateur qui saisit le panel. La langue n'est pas enregistrée.</li>
+          <li>Le texte est affiché et exporté <b>tel quel</b>, peu importe la langue de l'interface (pas de traduction ni de repli).</li>
+        </ul></li>
+      <li>Modifier le code, le libellé ou la description <b>ne crée pas de version</b>.</li>
       <li>Une soumission sans changement ne fait aucune requête (comme Organisations).</li>
       <li>Accès à la section : action <code>can_manage_analysis_catalog</code> (existe déjà, portée réseau). <span class="tag q">À TRANCHER</span></li>
     </ul>
@@ -104,7 +108,7 @@
   <div class="card">
     <h2><span class="n">4</span>Dupliquer, supprimer</h2>
     <ul>
-      <li><b>Dupliquer</b> crée un <b>nouveau panel</b> (nouvel ID, v1) avec les gènes de la version courante de la source. Code proposé <code>{CODE}_COPIE</code>, libellés suffixés « (copie) » ; note de v1 « Version initiale (copie de {CODE} v{n}). ».</li>
+      <li><b>Dupliquer</b> crée un <b>nouveau panel</b> (nouvel ID, v1) avec les gènes de la version courante de la source. Code proposé <code>{CODE}_COPIE</code>, libellé suffixé « (copie) » ; note de v1 « Version initiale (copie de {CODE} v{n}). ».</li>
       <li><b>Supprimer</b> : confirmation obligatoire ; supprime le panel et tout son historique de versions ; irréversible.</li>
       <li>Vraie suppression ou archivage (suppression logique) ? <span class="tag q">À TRANCHER</span></li>
     </ul>
@@ -113,11 +117,11 @@
   <div class="card">
     <h2><span class="n">5</span>Recherche, export, comparaison</h2>
     <ul>
-      <li>Recherche de la liste : code, ancien code, libellés, ou <b>symbole de gène exact</b> (« contient RYR1 »).</li>
+      <li>Recherche de la liste : code, ancien code, libellé, ou <b>symbole de gène exact</b> (« contient RYR1 »).</li>
       <li>Tri de la liste sur <b>Panel</b> (code) et <b>Créé le</b> : croissant → décroissant → retour à l'ordre par défaut.</li>
       <li><b>Export Excel</b> (<code>.xlsx</code>) : <b>même contenu quel que soit l'emplacement du bouton</b> (menu d'un panel, onglets Gènes et Versions, sélection dans la liste, comparaison). L'export porte sur un ou plusieurs ensembles « panel + version » (version courante par défaut) :
         <ul>
-          <li>feuille <i>Panels</i> : une ligne par ensemble (dans l'ordre : code, version, libellés, descriptions, date de la version, auteur, note, nombre de gènes) ;</li>
+          <li>feuille <i>Panels</i> : une ligne par ensemble (dans l'ordre : code, version, libellé, description, date de la version, auteur, note, nombre de gènes) ;</li>
           <li>feuille <i>Vue combinée</i>, à partir de 2 ensembles : un gène par ligne, une colonne 1/0 par ensemble, présence n/k ;</li>
           <li>une feuille par ensemble : Symbole, ID Ensembl, triée par symbole.</li>
         </ul></li>
@@ -139,10 +143,8 @@
         <tr><td><span class="k pk">PK</span>id</td><td>integer</td><td>identity — cible de toutes les FK</td></tr>
         <tr><td><span class="k fk">FK</span>tenant_code</td><td>varchar(50)</td><td>→ tenant.code</td></tr>
         <tr><td><span class="k uq">UQ</span>code</td><td>text</td><td>unique (lower(code), tenant_code) ; modifiable</td></tr>
-        <tr><td>name_fr</td><td>text</td><td>requis</td></tr>
-        <tr><td>name_en</td><td>text</td><td>requis</td></tr>
-        <tr><td>description_fr</td><td>text</td><td>nullable</td></tr>
-        <tr><td>description_en</td><td>text</td><td>nullable</td></tr>
+        <tr><td>name</td><td>text</td><td>requis — libellé, langue au choix</td></tr>
+        <tr><td>description</td><td>text</td><td>nullable — langue au choix</td></tr>
         <tr><td>created_on / created_by</td><td>timestamp / text</td><td></td></tr>
         <tr><td>updated_on / updated_by</td><td>timestamp / text</td><td>métadonnées seulement</td></tr>
       </table></div>
@@ -173,7 +175,7 @@ panel 1 ──── n panel_code_history</div>
       <li>Pour la version courante : <code>max(version)</code> par panel (ou une colonne <code>current_version_id</code> dénormalisée sur <code>panel</code>).</li>
       <li><b>Écarts avec le schéma actuel</b> (<code>000001_init</code>, <code>000013</code>, <code>000041</code>) :
         <ul>
-          <li><code>panel.name</code> → <code>name_fr</code> / <code>name_en</code> ; ajout des descriptions.</li>
+          <li><code>panel.name</code> : <b>conservé</b> (libellé, une seule langue) ; ajout de <code>description</code>.</li>
           <li><code>panel_has_genes(panel_id, …)</code> → <code>panel_version_gene(panel_version_id, …)</code>.</li>
           <li><code>analysis_catalog.panel_id</code> : non repris (aucun lien panel ↔ analyse). <span class="tag q">À TRANCHER</span> : retrait de la colonne ?</li>
           <li><code>panel_type</code> (virtual / physical / uploaded) : non utilisé. <span class="tag q">À TRANCHER</span></li>
@@ -188,7 +190,7 @@ panel 1 ──── n panel_code_history</div>
       <li><code>GET /{tenant}/gene_panels</code> — liste (version courante, nombre de gènes) ; paramètre <code>gene</code> pour chercher par symbole.</li>
       <li><code>POST /{tenant}/gene_panels</code> — création (métadonnées + gènes) → v1. <code>409</code> si le code existe déjà.</li>
       <li><code>GET /{tenant}/gene_panels/{id}</code> — détail + liste des versions.</li>
-      <li><code>PATCH /{tenant}/gene_panels/{id}</code> — code, libellés, descriptions (sans nouvelle version). <code>409</code> si le code existe déjà.</li>
+      <li><code>PATCH /{tenant}/gene_panels/{id}</code> — code, libellé, description (sans nouvelle version). <code>409</code> si le code existe déjà.</li>
       <li><code>POST /{tenant}/gene_panels/{id}/versions</code> — nouvelle liste de gènes + note → v{n+1}. Pas de version si la liste est identique.</li>
       <li><code>GET /{tenant}/gene_panels/{id}/versions/{version}</code> — gènes d'une version.</li>
       <li><code>DELETE /{tenant}/gene_panels/{id}</code> — suppression.</li>
