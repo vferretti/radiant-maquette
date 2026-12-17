@@ -76,7 +76,8 @@ Proposé par la maquette (à valider avec l'équipe back) :
   puis liste de gènes via la modale → crée la **v1**. **Dupliquer** préremplit ce formulaire.
 - **Modifier** (Sheet à onglets) : *Informations* (formulaire) · *Gènes* (table filtrable, colonne
   « Présent depuis vN », Exporter, Modifier la liste) · *Versions* (historique, note, gènes
-  +ajoutés / −retirés ; cases à cocher + un seul bouton « Exporter (Excel) » en haut, via `exportSets` ;
+  +ajoutés / −retirés ; cases à cocher + deux boutons en haut : « Comparer » (dès 2 versions, ferme le
+  Sheet et ouvre la comparaison avec la sélection) et « Exporter (Excel) », via `exportSets` ;
   plus de liens « Comparer… » / « Excel » par version depuis le 2026-12-17).
 - **Pas de restauration** d'une ancienne version (décision du 2026-12-05) : l'historique sert à
   consulter, comparer et exporter.

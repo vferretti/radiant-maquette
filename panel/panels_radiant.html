@@ -544,7 +544,8 @@ function versionsTab(p) {
   return `<div class="ver-bar">
       <label><input type="checkbox" ${n === vs.length ? 'checked' : ''} onchange="toggleAllVer(this.checked)"> Tout sélectionner</label>
       <span class="muted sm">${n ? plural(n, 'version sélectionnée', 'versions sélectionnées') : 'Sélectionnez les versions à exporter.'}</span>
-      <button class="btn outline sm" style="margin-left:auto" ${n ? '' : 'disabled'} onclick="exportVersions()">${ic('download')}Exporter (Excel)</button>
+      <button class="btn outline sm" style="margin-left:auto" ${n > 1 ? '' : 'disabled title="Sélectionnez au moins 2 versions"'} onclick="compareVersions()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Comparer</button>
+      <button class="btn outline sm" ${n ? '' : 'disabled'} onclick="exportVersions()">${ic('download')}Exporter (Excel)</button>
     </div>` + vs.map(v => {
     const isCur = v.v === last;
     return `<div class="ver ${isCur ? 'cur' : ''} ${sheet.vsel.has(v.v) ? 'picked' : ''}">
@@ -956,7 +957,9 @@ function combinedSheet(sets) {
 }
 const exportPanel = (code, v) => exportSets([{code, v: v || cur(byCode(code)).v}]);
 const exportSelection = () => exportSets([...sel].map(code => ({code, v: cur(byCode(code)).v})));
-const exportVersions = () => exportSets([...sheet.vsel].sort((a, b) => a - b).map(v => ({code: sheet.code, v})));
+const pickedVersions = () => [...sheet.vsel].sort((a, b) => a - b).map(v => ({code: sheet.code, v}));
+const exportVersions = () => exportSets(pickedVersions());
+function compareVersions() { const sets = pickedVersions(); closeSheet(); openCompare(sets); }
 const exportCompare = () => exportSets(cmp.sets);
 
 /* ===================== Utilitaires ===================== */

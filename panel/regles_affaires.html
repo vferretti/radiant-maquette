@@ -101,7 +101,7 @@
       <li>Une version publiée est <b>immuable</b> : ni modification, ni suppression individuelle, <b>ni restauration</b>.</li>
       <li>Les anciennes versions gardent les symboles tels qu'enregistrés, même si HGNC les a renommés depuis.</li>
       <li>L'historique sert à consulter et à exporter : chaque version est <b>sélectionnable</b>, et un seul bouton « Exporter (Excel) » au haut de la liste exporte la sélection (inactif si rien n'est sélectionné), au format commun (section 5).</li>
-      <li>Pour comparer deux versions à l'écran : outil de comparaison, en cochant plusieurs versions dans le menu du panel.</li>
+      <li>Le bouton « Comparer », à gauche de « Exporter (Excel) », ouvre l'outil de comparaison avec les versions sélectionnées, en ordre croissant (inactif à moins de 2 versions sélectionnées).</li>
     </ul>
   </div>
 
@@ -127,7 +127,7 @@
         </ul></li>
       <li>L'export contient toujours <b>tous les gènes</b> : les filtres affichés à l'écran ne s'y appliquent pas. Un même ensemble choisi deux fois n'est exporté qu'une fois.</li>
       <li>Fichier : <code>panel_{CODE}_v{n}.xlsx</code>, ou <code>panels_{CODE}_v{n}_{CODE}_v{n}….xlsx</code> pour 2 à 5 ensembles, et <code>panels_{nombre}_ensembles_{date}.xlsx</code> au-delà. <b>Aucune limite</b> au nombre d'ensembles exportés.</li>
-      <li><b>Comparaison</b> d'un <b>nombre quelconque</b> d'ensembles « panel + version » (à partir de 2 panels cochés dans la liste)
+      <li><b>Comparaison</b> d'un <b>nombre quelconque</b> d'ensembles « panel + version » (à partir de 2 panels cochés dans la liste, ou de 2 versions cochées dans l'onglet Versions d'un panel)
         <ul>
           <li>Choix des panels : liste à cocher avec recherche ; chaque panel retenu est une étiquette compacte. Au-delà de 8, les autres sont repliés (« +N autres »).</li>
           <li>Versions : le menu de l'étiquette permet de cocher une ou <b>plusieurs versions d'un même panel</b> ; version courante par défaut.</li>
