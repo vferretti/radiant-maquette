@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interprétation clinique · Classification ACMG · Radiant</title>
+<style>
+  :root{
+    --primary:#0975a2; --primary-fg:#f8fafc;   /* thème QLIN : radiant-700 */
+    --bg:#ffffff; --fg:#09344a; --muted:#f1f5f9; --muted-fg:#64748b; --muted-subdued:#f8fafc;
+    --border:#e2e8f0; --input:#cbd5e1;
+    --err:#dc2626; --err-bg:#fef2f2; --err-bd:#fecaca;
+    --ok:#15803d; --ok-bg:#f0fdf4; --ok-bd:#bbf7d0;
+    --warn-bg:#fffbeb; --warn-bd:#fde68a; --warn-fg:#92400e;
+    --info-bg:#eff6ff; --info-bd:#bfdbfe; --info-fg:#1e40af;
+    /* classes ACMG (ToggleGroupItem du formulaire germinal) */
+    --c-p:#dc2626;  --c-p-bg:#fee2e2;
+    --c-lp:#ea580c; --c-lp-bg:#ffedd5;
+    --c-vus:#a16207; --c-vus-bg:#fef9c3; --c-vus-bar:#eab308;
+    --c-lb:#4d7c0f; --c-lb-bg:#ecfccb; --c-lb-bar:#84cc16;
+    --c-b:#15803d;  --c-b-bg:#dcfce7;
+    --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--fg);background:#e9eef3;font-size:14px;line-height:1.45}
+  a{color:var(--primary);text-decoration:none;cursor:pointer}
+  a:hover{text-decoration:underline}
+  .hidden{display:none !important}
+  .muted{color:var(--muted-fg)}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+  .xs{font-size:12px}
+  svg.i{width:15px;height:15px;flex:none;vertical-align:-3px}
+
+  /* ---- page du cas, assombrie derrière la modale ---- */
+  .backdrop-page{position:fixed;inset:0;padding:20px 28px;color:#94a3b8;font-size:13px;overflow:hidden}
+  .backdrop-page .bar{height:14px;border-radius:4px;background:#d5dde5;margin:10px 0}
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.5)}
+
+  /* ---- Dialog size="lg" variant="stickyBoth" ---- */
+  .dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1600px,94vw);height:94vh;
+       background:var(--bg);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+  .dlg-hd{padding:18px 24px 14px;border-bottom:1px solid var(--border);position:relative;flex:none}
+  .dlg-hd .x{position:absolute;right:16px;top:16px;color:var(--muted-fg);cursor:pointer}
+  .dlg-title{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}
+  .dlg-title a{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dlg-sub{display:flex;align-items:center;gap:16px;font-size:12px;font-weight:600;margin-top:6px}
+  .dlg-sub span.n{font-weight:400;margin-left:4px}
+  .dlg-bd{flex:1;min-height:0;padding:20px 24px;overflow:hidden}
+  .dlg-ft{flex:none;border-top:1px solid var(--border);padding:14px 24px;display:flex;justify-content:flex-end;gap:8px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;height:100%}
+  .col-l{grid-column:span 6;border:1px solid var(--border);border-radius:6px;background:var(--muted-subdued);overflow:auto}
+  .col-r{grid-column:span 6;display:flex;flex-direction:column;min-height:0}
+
+  /* ---- Boutons / badges ---- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;
+       border-radius:var(--radius);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;
+       border:1px solid transparent;background:transparent;color:var(--fg);white-space:nowrap}
+  .btn.primary{background:var(--primary);color:var(--primary-fg)}
+  .btn.primary:hover{background:#0a6990}
+  .btn.outline{border-color:var(--input);background:var(--bg)}
+  .btn.outline:hover{background:var(--muted)}
+  .btn.ghost:hover{background:var(--muted)}
+  .btn.destructive{background:var(--err);color:#fff}
+  .btn.sm{height:30px;padding:0 10px;font-size:13px}
+  .btn.xs{height:24px;padding:0 8px;font-size:12px;border-radius:6px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 7px;font-size:12px;
+         font-weight:600;white-space:nowrap;border:1px solid transparent;line-height:18px}
+  .badge.solid{background:var(--primary);color:#fff}
+  .badge.outline{border-color:var(--border);color:var(--fg);font-weight:500}
+  .badge.secondary{background:var(--muted);color:#334155}
+  /* couleurs des critères dans Radiant (classifications/interpretation.ts) */
+  .bc-red{background:#fee2e2;color:#b91c1c} .bc-orange{background:#ffedd5;color:#c2410c}
+  .bc-yellow{background:#fef9c3;color:#a16207} .bc-green{background:#dcfce7;color:#15803d}
+  .bc-cyan{background:#cffafe;color:#0e7490} .bc-violet{background:#ede9fe;color:#6d28d9}
+  .bc-blue{background:#dbeafe;color:#1d4ed8}
+  /* ClassificationBadge */
+  .cls{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;border:1px solid}
+  .cls.P{background:var(--c-p-bg);color:var(--c-p);border-color:#fca5a5}
+  .cls.LP{background:var(--c-lp-bg);color:var(--c-lp);border-color:#fdba74}
+  .cls.VUS{background:var(--c-vus-bg);color:var(--c-vus);border-color:#fde047}
+  .cls.LB{background:var(--c-lb-bg);color:var(--c-lb);border-color:#bef264}
+  .cls.B{background:var(--c-b-bg);color:var(--c-b);border-color:#86efac}
+  .cls .cnt{font-weight:500;opacity:.8}
+
+  /* ---- Formulaire (gauche, inchangé) ---- */
+  .banner{display:flex;align-items:center;gap:8px;background:var(--info-bg);border-bottom:1px solid var(--info-bd);color:var(--info-fg);
+          padding:10px 16px;font-size:13px}
+  .form{padding:24px;display:flex;flex-direction:column;gap:24px}
+  /* Copier / coller une interprétation entre occurrences */
+  .fbar{display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--bg);font-size:12.5px;color:var(--muted-fg)}
+  .fbar .clip{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fbar .clip b{color:var(--fg);font-weight:500}
+  .adlg.wide{width:min(640px,94vw)}
+  .pst{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .pst label{display:grid;grid-template-columns:18px 110px minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
+  .pst label:last-child{border-bottom:0}
+  .pst label:hover{background:var(--muted-subdued)}
+  .pst input{margin-top:2px}
+  .pst .k{color:var(--muted-fg)}
+  .pst .v{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+  .pst label.empty-v .v{color:var(--muted-fg)}
+  .pnote{font-size:12.5px;color:var(--muted-fg);display:flex;gap:6px;align-items:flex-start}
+  .pnote svg{flex:none;width:14px;height:14px;margin-top:2px}
+  .pnote.warn{color:var(--warn-fg)}
+  .lbl{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;margin-bottom:8px}
+  .lbl svg{color:var(--muted-fg)}
+  .inp{height:36px;border:1px solid var(--input);border-radius:var(--radius);padding:0 10px;font:inherit;font-size:14px;
+       color:var(--fg);background:var(--bg);width:100%}
+  .inp:focus{outline:2px solid #b7ebff;border-color:var(--primary)}
+  .tg{display:flex;flex-wrap:wrap;gap:4px}
+  .tg button{height:36px;padding:0 12px;border:1px solid var(--input);border-radius:6px;background:var(--bg);font:inherit;
+             font-size:14px;font-weight:500;cursor:pointer;color:var(--fg)}
+  .tg button:hover{background:var(--muted)}
+  .tg button.on.P{background:#fde2e2;color:var(--c-p);border-color:var(--c-p)}
+  .tg button.on.LP{background:#ffedd5;color:var(--c-lp);border-color:var(--c-lp)}
+  .tg button.on.VUS{background:#fef9c3;color:var(--c-vus);border-color:var(--c-vus)}
+  .tg button.on.LB{background:#ecfccb;color:var(--c-lb);border-color:var(--c-lb)}
+  .tg button.on.B{background:#dcfce7;color:var(--c-b);border-color:var(--c-b)}
+  .ms{position:relative;min-height:36px;border:1px solid var(--input);border-radius:var(--radius);background:var(--bg);
+      padding:4px 6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;cursor:text}
+  .ms .badge svg{width:12px;height:12px;cursor:pointer;opacity:.7}
+  .ms input{border:0;outline:0;font:inherit;font-size:14px;flex:1;min-width:120px;height:26px;background:transparent;color:var(--fg)}
+  .ms-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--bg);border:1px solid var(--border);
+           border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.12);padding:4px;max-height:220px;overflow:auto}
+  .ms-menu .mi{padding:6px 8px;border-radius:5px;font-size:13.5px;cursor:pointer}
+  .ms-menu .mi:hover{background:var(--muted)}
+  .rte{border:1px solid var(--input);border-radius:var(--radius);background:var(--bg)}
+  .rte .tb{display:flex;gap:2px;padding:4px;border-bottom:1px solid var(--border)}
+  .rte .tb span{width:28px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:var(--muted-fg)}
+  .rte .ed{min-height:110px;padding:10px 12px;outline:0;font-size:14px}
+  .pub{display:flex;flex-direction:column;gap:6px}
+
+  /* ---- Onglets du panneau de droite (Tabs shadcn) ---- */
+  .rtabs{display:flex;background:var(--muted);border-radius:8px;padding:3px;gap:2px;flex:none}
+  .rtabs button{flex:1 1 auto;border:0;background:transparent;padding:6px 6px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;
+                color:var(--muted-fg);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .rtabs button.on{background:var(--bg);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .rtabs .cls{padding:0 5px;font-size:11px}
+  .rtabs .n{font-size:11px;background:#e2e8f0;color:#475569;border-radius:10px;padding:0 6px}
+  .rtabs button.on .n{background:var(--muted)}
+  .rpane{flex:1;min-height:0;overflow:auto;padding-top:12px;display:flex;flex-direction:column;gap:12px}
+  .rpane>*{flex:none}
+
+  /* ---- Cartes du panneau Annotations (GeneCard, PredictionCard, ClinicalAssociationCard) ---- */
+  .rcard{border:1px solid var(--border);border-radius:6px;padding:12px;background:var(--bg)}
+  .gene{font-size:18px;font-weight:600}
+  .sec{display:flex;flex-direction:column;gap:6px}
+  .sec+.sec{margin-top:14px}
+  .sec h4{margin:0 0 2px;font-size:13px;font-weight:600}
+  .drow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;min-height:22px}
+  .drow .k{color:var(--muted-fg)}
+  .drow .v{text-align:right}
+  .conseq{display:inline-flex;align-items:center;gap:6px}
+  .imp{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .imp.MODERATE{background:#f59e0b} .imp.MODIFIER{background:#94a3b8} .imp.HIGH{background:#dc2626} .imp.LOW{background:#22c55e}
+  .mane{font-size:10px;font-weight:700;border:1px solid var(--primary);color:var(--primary);border-radius:4px;padding:0 3px;margin-left:4px}
+
+  /* ---- Onglet Classification Radiant : verdict compact + une ligne par critère ---- */
+  .verdict{border:1px solid var(--border);border-radius:8px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+  .verdict .top{display:flex;align-items:center;gap:12px}
+  .verdict .top .act{margin-left:auto}
+  .bigcls{font-size:17px;font-weight:700;padding:2px 10px;border-radius:7px;border:1px solid}
+  .pts{font-size:13px;color:var(--muted-fg)} .pts b{color:var(--fg);font-size:17px;font-variant-numeric:tabular-nums}
+  .ruler{position:relative;margin:0 0 6px}
+  .ruler .segs{display:flex;height:6px;border-radius:3px;overflow:hidden}
+  .ruler .segs div{height:100%}
+  .ruler .ticks{position:relative;height:12px;font-size:10px;color:var(--muted-fg);font-variant-numeric:tabular-nums}
+  .ruler .ticks span{position:absolute;top:2px;transform:translateX(-50%)}
+  .ruler .mk{position:absolute;top:-4px;width:3px;height:14px;border-radius:2px;background:var(--fg);transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+  .ruler .mk.ghost{background:#fff;border:1.5px solid #64748b;box-shadow:none;width:7px}
+  .status{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted-fg);flex-wrap:wrap}
+  .status .ok{color:var(--ok)} .status .diff{color:var(--warn-fg)}
+  .status .sep{color:var(--input)}
+  .lnk{border:0;background:none;padding:0;font:inherit;color:var(--primary);cursor:pointer}
+  .lnk:hover{text-decoration:underline}
+  .meta{font-size:11.5px;color:var(--muted-fg)}
+  .sect{font-size:12px;font-weight:600;color:var(--muted-fg);margin:4px 2px -4px;display:flex;justify-content:space-between}
+  .crl{border:1px solid var(--border);border-radius:8px;background:var(--bg);overflow:hidden}
+  .cr{border-bottom:1px solid var(--border)}
+  .cr:last-child{border-bottom:0}
+  .cr-main{display:grid;grid-template-columns:8px 54px minmax(0,1fr) auto 34px 14px;align-items:center;gap:8px;padding:7px 10px;cursor:pointer}
+  .cr-main:hover{background:var(--muted-subdued)}
+  .dir{width:6px;height:6px;border-radius:50%}
+  /* pastille = statut donné par Radiant : retenu, écarté, autre */
+  .dir.k{background:#16a34a} .dir.x{background:#dc2626} .dir.o{background:#cbd5e1}
+  .cr-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600}
+  .cr-ev{font-size:12.5px;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cr-pts{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .cr-pts.pos{color:var(--c-p)} .cr-pts.neg{color:var(--c-b)} .cr-pts.zero{color:var(--muted-fg);font-weight:400}
+  .cr-main>svg{color:var(--muted-fg);transition:transform .15s;width:14px;height:14px}
+  .cr.open .cr-main>svg{transform:rotate(90deg)}
+  .cr.off .cr-code,.cr.off .cr-ev{color:var(--muted-fg)}
+  .cr.off .cr-code{text-decoration:line-through}
+  .cr.oth.off .cr-code{text-decoration:none}
+  .sect-btn{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--muted-fg);cursor:pointer;text-align:left;width:100%}
+  .sect-btn svg{width:13px;height:13px;vertical-align:-2px;transition:transform .15s}
+  .sect-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
+  .sect-btn:hover{color:var(--fg)}
+  /* sélecteur de force : discret, visible au survol ; violet quand l'utilisateur l'a changé */
+  .stsel{width:96px;height:24px;font:inherit;font-size:12px;border:1px solid transparent;border-radius:5px;padding:0 2px;background:transparent;color:var(--muted-fg);cursor:pointer}
+  .cr-main:hover .stsel,.stsel:focus{border-color:var(--input);background:var(--bg);color:var(--fg)}
+  .stsel.mod{color:#6d28d9;font-weight:600;border-color:#ddd6fe;background:#f5f3ff}
+  .cr-more{padding:2px 12px 12px 80px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#334155}
+  .cr-more .why b{font-weight:600}
+  .cr-more .src{color:var(--muted-fg);font-size:12px}
+  .cr-more table{font-size:12px;border-collapse:collapse}
+  .cr-more td{padding:1px 12px 1px 0} .cr-more td:first-child{color:var(--muted-fg)}
+  .cr-more .inp{height:30px;font-size:12.5px}
+  .foot{font-size:11.5px;color:var(--muted-fg);display:flex;gap:6px;align-items:flex-start;padding:0 2px}
+  .note{font-size:12px;color:var(--muted-fg)}
+  .alert{display:flex;gap:8px;border-radius:8px;padding:10px 12px;font-size:13px;border:1px solid}
+  .alert.info{background:var(--info-bg);border-color:var(--info-bd);color:var(--info-fg)}
+
+  /* ---- Onglet Historique : une ligne par événement, le détail au clic ---- */
+  .hfilt{display:flex;gap:14px;font-size:12.5px;padding:0 2px}
+  .hfilt button{border:0;background:none;padding:2px 0;font:inherit;color:var(--muted-fg);cursor:pointer;border-bottom:2px solid transparent}
+  .hfilt button.on{color:var(--fg);font-weight:600;border-bottom-color:var(--primary)}
+  .hv-main{display:grid;grid-template-columns:78px 14px minmax(0,1fr) auto 14px;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
+  .hv-main:hover{background:var(--muted-subdued)}
+  .hv-date{font-size:12px;color:var(--muted-fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hv-main>svg{color:var(--muted-fg);width:14px;height:14px}
+  .hv-main>svg:last-child{transition:transform .15s}
+  .cr.open .hv-main>svg:last-child{transform:rotate(90deg)}
+  .hv-sum{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hv-sum .who{font-weight:600}
+  .hv-res{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-fg);white-space:nowrap}
+  .hv-more{padding:2px 12px 12px 110px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#334155}
+  .hv-more .k{color:var(--muted-fg);display:inline-block;min-width:96px}
+  .hv-acts{display:flex;gap:6px;margin-top:4px}
+  .hv-more .txt{white-space:pre-wrap;background:var(--muted-subdued);border:1px solid var(--border);border-radius:6px;padding:8px 10px;line-height:1.5}
+  .tag-cur{font-size:11px;color:var(--muted-fg);border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:400}
+  .empty{border:1px dashed var(--input);border-radius:8px;padding:24px;text-align:center;color:var(--muted-fg);font-size:13px}
+
+  /* AlertDialog */
+  .ov2{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60}
+  .adlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);border-radius:12px;z-index:61;
+        width:min(512px,94vw);padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .adlg .row{display:flex;gap:12px}
+  .adlg .row>svg{width:24px;height:24px;flex:none;color:#d97706}
+  .adlg .ttl{font-size:18px;font-weight:600;margin-bottom:6px}
+  .adlg .desc{font-size:14px;color:var(--muted-fg)}
+  .adlg .ft{display:flex;justify-content:flex-end;gap:8px}
+
+  #toasts{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--ok);border-radius:8px;
+         padding:10px 14px;box-shadow:0 8px 24px rgba(15,23,42,.15);font-size:13.5px;max-width:420px}
+  .toast.info{border-left-color:var(--primary)}
+
+  /* bandeau maquette + sélecteur de scénario */
+  .mock{position:fixed;left:12px;bottom:12px;z-index:70;font-size:11.5px;color:var(--muted-fg);background:var(--bg);
+        border:1px dashed var(--input);border-radius:6px;padding:5px 8px;display:flex;align-items:center;gap:8px}
+  .mock select{font:inherit;font-size:11.5px;border:1px solid var(--input);border-radius:4px;padding:1px 4px}
+</style>
+</head>
+<body>
+
+<!-- page du cas derrière la modale (schématique) -->
+<div class="backdrop-page" aria-hidden="true">
+  <div style="font-weight:700;font-size:16px;color:#64748b">Cas — Variants</div>
+  <div class="bar" style="width:40%"></div><div class="bar" style="width:92%"></div><div class="bar" style="width:88%"></div>
+  <div class="bar" style="width:90%"></div><div class="bar" style="width:86%"></div><div class="bar" style="width:91%"></div>
+</div>
+<div class="overlay"></div>
+
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dlg-hd">
+    <div class="dlg-title" id="dlgTitle"></div>
+    <div class="dlg-sub" id="dlgSub"></div>
+    <span class="x" title="Fermer" data-ic="x"></span>
+  </div>
+
+  <div class="dlg-bd">
+    <div class="grid">
+      <!-- ============ GAUCHE : formulaire actuel, inchangé ============ -->
+      <div class="col-l">
+        <div class="banner" id="banner"></div>
+        <div class="fbar" id="fbar"></div>
+        <div class="form" id="form"></div>
+      </div>
+
+      <!-- ============ DROITE : panneau à 3 onglets ============ -->
+      <div class="col-r">
+        <div class="rtabs" role="tablist" id="rtabs"></div>
+        <div class="rpane" id="rpane"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dlg-ft">
+    <button class="btn outline" onclick="cancelForm()">Annuler</button>
+    <button class="btn primary" id="btnSave" onclick="askSave()" disabled>Sauvegarder l'interprétation</button>
+  </div>
+</div>
+
+<div id="dlgRoot"></div>
+<div id="toasts"></div>
+<div class="mock">Maquette — données fictives, rien n'est enregistré · Scénario
+  <select id="scenSel" onchange="setScenario(this.value)">
+    <option value="p">Pathogénique (de novo)</option>
+    <option value="vus">VSI (sans interprétation)</option>
+    <option value="nc">Non classé par Radiant</option>
+  </select>
+</div>
+
+<script>
+/* ======================================================================
+   Icônes lucide (mêmes tracés que lucide-react, utilisé par Radiant)
+   ====================================================================== */
+const LUCIDE = {
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  paste:'<path d="M15 2H9a1 1 0 0 0-1 1v2c0 .6.4 1 1 1h6c.6 0 1-.4 1-1V3c0-.6-.4-1-1-1Z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2M16 4h2a2 2 0 0 1 2 2v2M11 14h10"/><path d="m17 10 4 4-4 4"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
+  arrowUR:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  scale:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  bot:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  arrowL:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  bold:'<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+  italic:'<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
+  list:'<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  audio:'<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+};
+const ic = (n, cls='i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LUCIDE[n]}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic));
+
+/* ======================================================================
+   Référentiels
+   ====================================================================== */
+// Classes : codes LOINC du formulaire germinal, libellés FR de Radiant (variant.interpretation.classifications)
+const CLASSES = [
+  {k:'P',   loinc:'LA6668-3',  label:'Pathogénique',        abbr:'P',   full:'Pathogénique'},
+  {k:'LP',  loinc:'LA26332-9', label:'Prob. pathogénique',  abbr:'LP',  full:'Probablement pathogénique'},
+  {k:'VUS', loinc:'LA26333-7', label:'VSI',                 abbr:'VSI', full:'Variant de signification incertaine'},
+  {k:'LB',  loinc:'LA26334-5', label:'Prob. bénigne',       abbr:'LB',  full:'Probablement bénigne'},
+  {k:'B',   loinc:'LA6675-8',  label:'Bénigne',             abbr:'B',   full:'Bénigne'},
+];
+const CL = Object.fromEntries(CLASSES.map(c => [c.k, c]));
+const clsBadge = (k, extra='') => `<span class="cls ${k}">${CL[k].abbr}${extra}</span>`;
+
+// Critères du formulaire (classificationCriterias) et leurs couleurs dans Radiant
+const CRITERIA = ['PVS1','PS1','PS2','PS3','PS4','PM1','PM2','PM3','PM4','PM5','PM6','PP1','PP2','PP3','PP4','PP5',
+                  'BA1','BS1','BS2','BS3','BS4','BP1','BP2','BP3','BP4','BP5','BP6','BP7'];
+function critColor(c){
+  if (c.startsWith('PVS')) return 'red';
+  if (c.startsWith('PS')) return 'orange';
+  if (c.startsWith('PM')) return 'yellow';
+  if (c.startsWith('PP')) return 'green';
+  if (c.startsWith('BA')) return 'cyan';
+  if (c.startsWith('BS')) return 'violet';
+  return 'blue';
+}
+const TRANSMISSIONS = ['Autosomique dominant','Autosomique dominant de novo','Autosomique récessif','Lié à l\'X dominant',
+  'Lié à l\'X dominant de novo','Lié à l\'X récessif','Lié à l\'X récessif de novo','Hétérozygote composite',
+  'Lié à l\'Y','Mitochondrial','Inconnu'];
+
+// Forces et points (Tavtigian) — force par défaut de l'ACMG 2015
+const STRENGTH_FR = {Supporting:'Supporting', Moderate:'Moderate', Strong:'Strong', VeryStrong:'Very strong', StandAlone:'Stand-alone'};
+function defaultStrength(c){
+  if (c.startsWith('PVS')) return 'VeryStrong';
+  if (c.startsWith('PS') || c.startsWith('BS')) return 'Strong';
+  if (c.startsWith('PM')) return 'Moderate';
+  if (c.startsWith('BA')) return 'StandAlone';
+  return 'Supporting';
+}
+// Bornes des classes (points, bornes inférieures incluses)
+function classOf(points){ return points >= 10 ? 'P' : points >= 6 ? 'LP' : points >= 0 ? 'VUS' : points >= -6 ? 'LB' : 'B'; }
+
+// Les 28 critères ACMG/AMP 2015 : définition courte et calcul par Radiant.
+// calc : 'oui' = évalué par Radiant ; 'non' = à évaluer par l'analyste ; 'svi' = déconseillé par ClinGen SVI.
+// La répartition oui / non est une hypothèse de la maquette, à valider.
+const ACMG = [
+  ['PVS1','oui','Variant nul (non-sens, décalage, épissage ±1/2, codon initiateur, délétion d\'exons) dans un gène où la perte de fonction est pathogène.'],
+  ['PS1','oui','Même changement d\'acide aminé qu\'un variant pathogène établi.'],
+  ['PS2','oui','De novo, maternité et paternité confirmées.'],
+  ['PS3','non','Études fonctionnelles bien établies montrant un effet délétère.','études fonctionnelles publiées'],
+  ['PS4','non','Prévalence significativement plus élevée chez les atteints que chez les témoins.','études cas-témoins publiées'],
+  ['PM1','oui','Point chaud mutationnel ou domaine fonctionnel sans variation bénigne.'],
+  ['PM2','oui','Absent ou extrêmement rare dans la population.'],
+  ['PM3','oui','Maladie récessive : en trans d\'un variant pathogène.'],
+  ['PM4','oui','Changement de longueur de la protéine (in-frame, perte du codon stop).'],
+  ['PM5','oui','Faux-sens à un résidu où un autre faux-sens est pathogène.'],
+  ['PM6','oui','De novo présumé, sans confirmation de la filiation.'],
+  ['PP1','non','Co-ségrégation avec la maladie dans plusieurs membres atteints de la famille.','ségrégation familiale'],
+  ['PP2','oui','Faux-sens dans un gène où les faux-sens sont un mécanisme courant et rarement bénins.'],
+  ['PP3','oui','Les outils prédisent un effet délétère.'],
+  ['PP4','oui','Phénotype du patient très spécifique d\'une maladie à étiologie génétique unique.'],
+  ['PP5','svi','Source réputée rapportant le variant pathogène, sans les preuves.'],
+  ['BA1','oui','Fréquence allélique supérieure à 5 % dans la population.'],
+  ['BS1','oui','Fréquence allélique plus élevée qu\'attendu pour la maladie.'],
+  ['BS2','oui','Observé chez un adulte sain (récessif homozygote, dominant hétérozygote) pour une maladie à pénétrance complète précoce.'],
+  ['BS3','non','Études fonctionnelles bien établies sans effet délétère.','études fonctionnelles publiées'],
+  ['BS4','non','Absence de ségrégation chez les membres atteints de la famille.','ségrégation familiale'],
+  ['BP1','oui','Faux-sens dans un gène où seuls les variants tronquants causent la maladie.'],
+  ['BP2','oui','En trans d\'un variant pathogène pour un gène dominant, ou en cis d\'un variant pathogène.'],
+  ['BP3','oui','Insertion ou délétion in-frame dans une région répétée sans fonction connue.'],
+  ['BP4','oui','Les outils prédisent l\'absence d\'effet.'],
+  ['BP5','non','Autre cause moléculaire de la maladie trouvée chez le patient.','autre diagnostic du cas'],
+  ['BP6','svi','Source réputée rapportant le variant bénin, sans les preuves.'],
+  ['BP7','oui','Synonyme (ou intronique profond) sans effet prédit sur l\'épissage, résidu peu conservé.'],
+];
+const ACMG_LAB = Object.fromEntries(ACMG.map(([b,,l]) => [b, l]));
+// Critères non déclenchés : construits à partir du catalogue et des preuves courtes du scénario (unmet)
+function otherCrit(r){
+  const seen = new Set([...r.criteria, ...r.cancelled].map(baseOf));
+  return ACMG.filter(([b]) => !seen.has(b)).map(([b, calc, lab, what]) => calc === 'oui'
+    ? {code:b, kind:'unmet', lab, short:(r.unmet || {})[b] || 'Seuil non atteint',
+       why:'Évalué par Radiant, non rempli : ' + ((r.unmet || {})[b] || 'seuil non atteint') + '.'}
+    : calc === 'non'
+    ? {code:b, kind:'manual', lab, short:'Non calculé · ' + what,
+       why:'Radiant ne calcule pas ce critère (' + what + ') : à évaluer par l\'analyste.'}
+    : {code:b, kind:'manual', lab, short:'Non utilisé (ClinGen SVI 2018)',
+       why:'ClinGen SVI recommande de ne plus utiliser ce critère : évaluer plutôt les preuves sous-jacentes.'});
+}
+
+// Groupes par type de preuve
+const GROUPS = [
+  {k:'freq',  t:'Fréquence dans la population', s:'gnomAD v4.1 et non-atteints du réseau'},
+  {k:'insil', t:'Prédictions in silico',         s:'BayesDel, SpliceAI'},
+  {k:'type',  t:'Type de variant',               s:'conséquence et mécanisme du gène'},
+  {k:'clinv', t:'Gène et région, d\'après ClinVar', s:'variants ClinVar ≥ 1★'},
+  {k:'fam',   t:'Famille et cas',                s:'calculés pour ce cas'},
+  {k:'vcep',  t:'Panel d\'experts ClinGen',      s:'critères repris du panel (VCEP)'},
+];
+
+/* ======================================================================
+   Scénarios (données fictives)
+   ====================================================================== */
+const SCEN = {
+  /* ---------- A : faux-sens de novo, classé Pathogénique ---------- */
+  p: {
+    hgvsg:'chr2:g.165358712G>A', caseType:'Germinal', patient:'10482', relation:'Cas-index', seq:'20931',
+    ann:{
+      symbol:'SCN2A', aa:'p.Arg853Gln', ensg:'ENSG00000136531', impact:'MODERATE', conseq:'Faux-sens',
+      cdna:'c.2558G>A', tx:'ENST00000283256', mane:true, exon:'16/27',
+      network:{P:2}, clinvar:['P'], exomiser:{LP:1},
+      pli:'1.00', loeuf:'0.12', spliceai:'0.02',
+      affected:'1 / 312 (3.21e-3)', nonAffected:'0 / 294', gnomad:null,
+      scores:[['CADD (Phred)','3.20e+1'],['REVEL','0.93'],['SIFT','Délétère (0)'],['PolyPhen-2 HVAR','Probablement dommageable (1)'],['FATHMM','Délétère (-4.1)'],['DANN','0.998']],
+      omim:[['Developmental and epileptic encephalopathy 11',['AD']],['Seizures, benign familial infantile, 3',['AD']],['Episodic ataxia, type 9',['AD']]],
+    },
+    radiant:{
+      ruleset:'v1.5', computedOn:'2026-12-16', tx:'ENST00000283256',
+      criteria:[
+        {code:'PM2', short:'Absent de gnomAD', grp:'freq', scope:'variant', lab:'Variant absent ou extrêmement rare dans la population.',
+         why:'<b>Absent de gnomAD</b> v4.1 (position couverte : 1 612 000 allèles) ; 0 porteur chez les 294 non-atteints du réseau.',
+         src:'gnomad', det:[['Seuil','FAF95 ≤ 0,01 %'],['Allèles gnomAD (AN)','1 612 000'],['Mode OMIM du gène','AD']]},
+        {code:'PP3_Strong', short:'BayesDel 0,52 ≥ 0,50', grp:'insil', scope:'variant', lab:'Les outils prédisent un effet délétère sur la protéine.',
+         why:'BayesDel <b>0,52</b> ≥ 0,50 → Strong (Pejaver 2022).',
+         src:'bayesdel', det:[['BayesDel (sans fréquence)','0,52'],['REVEL (affiché seulement)','0,93'],['SpliceAI','0,02']]},
+        {code:'PM5', short:'p.Arg853Trp pathogène au même résidu', grp:'clinv', scope:'variant', lab:'Faux-sens à un résidu où un autre changement d\'acide aminé est pathogène.',
+         why:'p.Arg853<b>Trp</b> est <b>Pathogénique</b> dans ClinVar (2★) au même résidu du transcrit MANE ; SpliceAI 0,02 ≤ 0,1.',
+         src:'clinvar', det:[['Variant de référence','p.Arg853Trp (P, 2★)'],['Résidu MANE','853']]},
+        {code:'PP2', short:'Gène contraint, faux-sens surtout P/LP', grp:'clinv', scope:'variant', lab:'Faux-sens dans un gène où les faux-sens sont un mécanisme courant et rarement bénins.',
+         why:'Z faux-sens gnomAD <b>5,1</b> ≥ 3,09 ; <b>214</b> faux-sens P/LP pour <b>11</b> B/LB dans ClinVar (≥ 3 fois plus).',
+         src:'clinvar', det:[['Z faux-sens','5,1'],['Faux-sens P/LP','214'],['Faux-sens B/LB','11']]},
+        {code:'PS2', short:'De novo, deux parents confirmés', grp:'fam', scope:'cas', lab:'Variant de novo, filiation confirmée par somalier pour les deux parents.',
+         why:'De novo chez le cas-index ; phénotype spécifique du gène (PP4 du cas : 4 points) → <b>2 points</b> ClinGen SVI → Strong.',
+         src:'slivar + somalier', det:[['Mode slivar','AD de novo'],['Apparentement mère / père','0,49 / 0,51'],['Probands du réseau comptés','1'],['Points de novo','2']]},
+      ],
+      cancelled:[
+        {code:'PM1', short:'Point chaud : 7 faux-sens P/LP à ±25 pb', why2:'PM1 + PP3 > 4 points', grp:'clinv', by:'PP3', reason:'Retiré : PM1 + PP3 dépassent 4 points (Pejaver 2022), le point chaud et la prédiction mesurent en partie la même chose.',
+         why:'<b>7</b> faux-sens P/LP à ±25 pb, <b>0</b> B/LB.'},
+        {code:'PP4', short:'Phénotype : top 1 % des gènes', why2:'annulé par PS2', grp:'fam', by:'PS2', reason:'Annulé par PS2 : les points de novo lisent déjà le phénotype.',
+         why:'Phénotype du cas dans le <b>top 1 %</b> des gènes (Resnik, 6 termes HPO) → 4 points.'},
+      ],
+      unmet:{PVS1:'Faux-sens : pas de perte de fonction', PS1:'Aucun P/LP avec le même acide aminé', PM3:'Gène dominant : non applicable',
+             PM4:'Longueur de la protéine inchangée', PM6:'Filiation confirmée : compté en PS2', BA1:'Absent de gnomAD (seuil 5 %)',
+             BS1:'Absent de gnomAD', BS2:'Aucun porteur sain (gnomAD, réseau)', BP1:'Les faux-sens causent la maladie dans SCN2A',
+             BP2:'Aucun variant P/LP en cis ou en trans', BP3:'Faux-sens, hors région répétée', BP4:'BayesDel 0,52 : prédit délétère',
+             BP7:'Faux-sens, non synonyme'},
+    },
+    saved:{ condition:'developmental and epileptic encephalopathy 11', cls:'P', crit:['PS2','PM2','PP3','PM5'],
+            trans:['Autosomique dominant de novo'],
+            text:'Variant faux-sens de novo dans SCN2A, absent de gnomAD, à un résidu où p.Arg853Trp est pathogène. Phénotype concordant (encéphalopathie épileptique à début précoce).',
+            pubmed:[], by:'Dre L. Fictif', on:'2026-11-28' },
+    // Chaque événement garde la version complète (pas de différences calculées)
+    history:[
+      {type:'interp', on:'2026-11-28', by:'Dre L. Fictif', org:'CHU Sainte-Justine', snap:'saved'},
+      {type:'radiant', on:'2026-11-02', ruleset:'v1.3', cls:'P', pts:13, crit:['PS2','PP3_Strong','PM2','PM5','PP2']},
+      {type:'radiant', on:'2026-10-21', ruleset:'v1.2', cls:'P', pts:11, crit:['PS2','PM2','PP3_Moderate','PM5','PP2']},
+      {type:'interp', on:'2026-10-14', by:'Dr P. Démo', org:'CHU Sainte-Justine',
+       snap:{condition:'developmental and epileptic encephalopathy 11', cls:'LP', crit:['PM2','PP3','PM5'], trans:['Autosomique dominant'],
+             text:'Faux-sens absent de gnomAD dans SCN2A, prédit délétère, à un résidu où p.Arg853Trp est pathogène. Le variant semble de novo, mais la filiation n\'est pas encore confirmée : en attente du résultat de somalier avant de retenir PS2. Phénotype compatible avec une encéphalopathie épileptique à début précoce.',
+             pubmed:[], adj:{}, adjWhy:{}}},
+      {type:'radiant', on:'2026-10-01', ruleset:'v1.1', cls:'P', pts:10, crit:['PS2','PM2','PP3_Moderate','PM5']},
+      {type:'radiant', on:'2026-09-12', ruleset:'v1.0', cls:'LP', pts:9, crit:['PS2','PP3_Moderate','PM5','PM2_Supporting']},
+    ],
+  },
+
+  /* ---------- B : faux-sens dans un gène récessif, VSI, pas encore interprété ---------- */
+  vus: {
+    hgvsg:'chr1:g.215848213C>T', caseType:'Germinal', patient:'11207', relation:'Cas-index', seq:'21544',
+    ann:{
+      symbol:'USH2A', aa:'p.Ala3412Val', ensg:'ENSG00000042781', impact:'MODERATE', conseq:'Faux-sens',
+      cdna:'c.10235C>T', tx:'ENST00000307340', mane:true, exon:'52/72',
+      network:{}, clinvar:['VUS'], exomiser:{VUS:1},
+      pli:'0.00', loeuf:'0.98', spliceai:'0.00',
+      affected:'2 / 312 (6.41e-3)', nonAffected:'1 / 294 (3.40e-3)', gnomad:'1.84e-4',
+      scores:[['CADD (Phred)','2.41e+1'],['REVEL','0.41'],['SIFT','Délétère (0.02)'],['PolyPhen-2 HVAR','Possiblement dommageable (0.62)']],
+      omim:[['Usher syndrome, type 2A',['AR']],['Retinitis pigmentosa 39',['AR']]],
+    },
+    radiant:{
+      ruleset:'v1.5', computedOn:'2026-12-16', tx:'ENST00000307340',
+      criteria:[
+        {code:'PM2', short:'FAF gnomAD 0,018 % ≤ 0,07 % (gène récessif)', grp:'freq', scope:'variant', lab:'Variant absent ou extrêmement rare dans la population.',
+         why:'FAF gnomAD <b>0,018 %</b> ≤ 0,07 % (seuil d\'un gène uniquement récessif : OMIM AR).',
+         src:'gnomad', det:[['FAF95 max','0,018 %'],['Seuil','0,07 % (gène récessif)'],['Allèles gnomAD (AN)','1 598 420']]},
+        {code:'PP3_Supporting', short:'BayesDel 0,15 ≥ 0,13', grp:'insil', scope:'variant', lab:'Les outils prédisent un effet délétère sur la protéine.',
+         why:'BayesDel <b>0,15</b> ≥ 0,13 → Supporting (sous 0,27 pour Moderate).',
+         src:'bayesdel', det:[['BayesDel (sans fréquence)','0,15'],['REVEL (affiché seulement)','0,41'],['SpliceAI','0,00']]},
+      ],
+      cancelled:[],
+      unmet:{PVS1:'Faux-sens : pas de perte de fonction', PS1:'Aucun P/LP avec le même acide aminé', PS2:'Hérité de la mère',
+             PM1:'1 faux-sens P/LP à ±25 pb (seuil 4)', PM3:'Aucun second variant P/LP du gène chez le cas', PM4:'Longueur de la protéine inchangée',
+             PM5:'Aucun autre faux-sens P/LP à ce résidu', PM6:'Hérité de la mère', PP2:'Faux-sens souvent bénins dans USH2A',
+             PP4:'Phénotype : top 18 % des gènes, sous le seuil', BA1:'FAF 0,018 % < 5 %', BS1:'FAF 0,018 % sous le seuil du gène',
+             BS2:'Aucun homozygote sain dans gnomAD', BP1:'Faux-sens P/LP connus dans USH2A', BP2:'Aucun variant P/LP en cis ou en trans',
+             BP3:'Faux-sens, hors région répétée', BP4:'BayesDel 0,15 : pas prédit bénin', BP7:'Faux-sens, non synonyme'},
+    },
+    saved:null,
+    history:[
+      {type:'radiant', on:'2026-11-20', ruleset:'v1.4', cls:'VUS', pts:3, crit:['PM2','PP3_Supporting']},
+      {type:'radiant', on:'2026-09-12', ruleset:'v1.0', cls:'LB', pts:-1, crit:['BS1_Supporting']},
+    ],
+  },
+
+  /* ---------- C : intronique profond, hors périmètre du classifier ---------- */
+  nc: {
+    hgvsg:'chrX:g.108596720A>G', caseType:'Germinal', patient:'10930', relation:'Cas-index', seq:'21102',
+    ann:{
+      symbol:'COL4A5', aa:null, ensg:'ENSG00000188153', impact:'MODIFIER', conseq:'Intronique',
+      cdna:'c.1424+152A>G', tx:'ENST00000328300', mane:true, exon:null,
+      network:{}, clinvar:[], exomiser:{},
+      pli:'1.00', loeuf:'0.31', spliceai:'0.05',
+      affected:'1 / 312 (3.21e-3)', nonAffected:'0 / 294', gnomad:'6.20e-6',
+      scores:[['CADD (Phred)','4.12e+0']],
+      omim:[['Alport syndrome 1, X-linked',['XLD']]],
+    },
+    radiant:null,
+    ncReason:'La conséquence sur le transcrit MANE Select est <b>intronique</b> et SpliceAI vaut <b>0,05</b> (< 0,2). Radiant ne classe que les variants codants ou d\'épissage, ou ceux dont le SpliceAI atteint 0,2.',
+    saved:null,
+    history:[],
+  },
+};
+Object.values(SCEN).forEach(sc => sc.history.forEach(e => { if (e.snap === 'saved') e.snap = JSON.parse(JSON.stringify(sc.saved)); }));
+
+/* ======================================================================
+   État
+   ====================================================================== */
+let scen = 'p';
+let tab = 'annotations';
+let histFilter = 'all';
+let form = null;          // valeurs courantes du formulaire
+let savedSnap = null;     // dernière interprétation sauvegardée (null = création)
+let msOpen = null;        // multi-sélecteur ouvert
+const S = () => SCEN[scen];
+
+/* ---------- Points, forces et pondération par l'utilisateur ---------- */
+const PTS = {Supporting:1, Moderate:2, Strong:4, VeryStrong:8, StandAlone:8};
+const baseOf = c => c.code.split('_')[0];
+function strengthOf(c){ const p = c.code.split('_'); return p[1] || defaultStrength(p[0]); }
+function ptsOf(base, st){ return st === 'off' ? 0 : (base.startsWith('B') ? -1 : 1) * PTS[st]; }
+function points(c){ return ptsOf(baseOf(c), strengthOf(c)); }
+// Forces proposées à l'utilisateur (Tavtigian : pas de Very strong bénin ; BA1 reste stand-alone)
+function strengthOptions(base){
+  if (base === 'BA1') return ['StandAlone'];
+  if (base.startsWith('B')) return ['Supporting','Moderate','Strong'];
+  return ['Supporting','Moderate','Strong','VeryStrong'];
+}
+const codeFor = (base, st) => st === 'off' || st === defaultStrength(base) ? base : `${base}_${st}`;
+// Force calculée par Radiant (un critère écarté vaut 'off') et force retenue après pondération
+const radiantSt = (c, cx) => cx ? 'off' : strengthOf(c);
+const effSt = (c, cx) => form.adj[baseOf(c)] ?? radiantSt(c, cx);
+function allCrit(){ const r = S().radiant; return r ? [...r.criteria.map(c => [c, false]), ...r.cancelled.map(c => [c, true]), ...otherCrit(r).map(c => [c, true])] : []; }
+function radiantStOfBase(base){ const e = allCrit().find(([c]) => baseOf(c) === base); return e ? radiantSt(e[0], e[1]) : 'off'; }
+// Verdict : somme des points ; BA1 force Bénigne ; notre PP4 ne fait jamais passer LP à P
+function verdict(useAdj){
+  let pts = 0, pp4 = 0, ba1 = false;
+  allCrit().forEach(([c, cx]) => {
+    const st = useAdj ? effSt(c, cx) : radiantSt(c, cx), p = ptsOf(baseOf(c), st);
+    pts += p;
+    if (baseOf(c) === 'PP4') pp4 += p;
+    if (baseOf(c) === 'BA1' && st !== 'off') ba1 = true;
+  });
+  let k = ba1 ? 'B' : classOf(pts), capped = false;
+  if (k === 'P' && pts - pp4 < 10) { k = 'LP'; capped = true; }
+  return {pts, k, capped, n: allCrit().filter(([c, cx]) => (useAdj ? effSt(c, cx) : radiantSt(c, cx)) !== 'off').length};
+}
+const isAdjusted = () => Object.keys(form.adj).length > 0;
+function total(){ return S().radiant ? verdict(false).pts : null; }
+const fmtPts = p => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p);
+const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-CA', {year:'numeric', month:'long', day:'numeric'});
+
+/* ======================================================================
+   En-tête et bandeau (InterpretationVariantHeader, LastUpdatedBanner)
+   ====================================================================== */
+function renderHeader(){
+  const s = S();
+  document.getElementById('dlgTitle').innerHTML =
+    `Interprétation clinique <a title="${s.hgvsg}">${s.hgvsg}</a> <span class="badge solid">${s.caseType}</span>`;
+  document.getElementById('dlgSub').innerHTML =
+    `<span>Patient<span class="n">${s.patient}</span></span> <span class="badge outline">${s.relation}</span>
+     <span>Séquençage<span class="n">${s.seq}</span></span>`;
+  const b = document.getElementById('banner');
+  if (savedSnap) {
+    b.classList.remove('hidden');
+    b.innerHTML = `${ic('info')}<span><strong>Dernière mise à jour :</strong> ${savedSnap.by} le ${fmtDate(savedSnap.on)}</span>`;
+  } else b.classList.add('hidden');
+}
+
+/* ======================================================================
+   Formulaire (gauche) — reproduit GermlineInterpretationForm, sans changement
+   ====================================================================== */
+function renderForm(){
+  const f = form;
+  const el = document.getElementById('form');
+  el.innerHTML = `
+    <div>
+      <div class="lbl">Condition MONDO ${ic('info')}</div>
+      <input class="inp" id="fCond" placeholder="Ex : muscular dystrophy" value="${esc(f.condition)}" oninput="form.condition=this.value;dirty()">
+    </div>
+    <div>
+      <div class="lbl">Classification ACMG/AMP ${ic('info')}</div>
+      <div class="tg" role="group" aria-label="Classification ACMG/AMP">
+        ${CLASSES.map(c => `<button type="button" class="${c.k} ${f.cls===c.k?'on':''}" title="${c.full}" onclick="setCls('${c.k}')">${c.label}</button>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="lbl">Critères de classification</div>
+      ${multi('crit', f.crit, CRITERIA, 'Ex : PM1, PS2', true)}
+    </div>
+    <div>
+      <div class="lbl">Mode de transmission</div>
+      ${multi('trans', f.trans, TRANSMISSIONS, 'Ex : Autosomal dominant de novo', false)}
+    </div>
+    <div>
+      <div class="lbl">Interprétation</div>
+      <div class="rte">
+        <div class="tb"><span>${ic('bold')}</span><span>${ic('italic')}</span><span>${ic('list')}</span><span>${ic('link')}</span></div>
+        <div class="ed" contenteditable="true" oninput="form.text=this.innerText;dirty()">${esc(f.text)}</div>
+      </div>
+    </div>
+    <div class="pub">
+      <div class="lbl" style="margin-bottom:0">Publication PubMed</div>
+      ${f.pubmed.map(p => `<div class="drow"><a>PMID ${p}</a></div>`).join('')}
+      <div><button class="btn outline sm" onclick="toast('Ajout d\\'une publication : comportement actuel de Radiant, hors de la portée de la maquette.','info')">${ic('plus')}Ajouter une publication</button></div>
+    </div>`;
+}
+function multi(key, values, options, ph, colored){
+  const chips = values.map(v => `<span class="badge ${colored ? 'bc-'+critColor(v) : 'secondary'}">${esc(v)}<span onclick="event.stopPropagation();rmVal('${key}','${esc(v)}')">${ic('x')}</span></span>`).join('');
+  const menu = msOpen === key
+    ? `<div class="ms-menu">${options.filter(o => !values.includes(o)).map(o => `<div class="mi" onmousedown="event.preventDefault();addVal('${key}','${esc(o)}')">${esc(o)}</div>`).join('') || '<div class="mi muted">Aucun résultat trouvé</div>'}</div>` : '';
+  return `<div class="ms" onclick="openMs('${key}')">${chips}<input placeholder="${values.length ? '' : ph}" onfocus="openMs('${key}')" onblur="closeMs()">${menu}</div>`;
+}
+function openMs(k){ if (msOpen !== k){ msOpen = k; renderForm(); document.querySelector('.ms-menu')?.parentElement.querySelector('input')?.focus(); } }
+function closeMs(){ setTimeout(() => { if (msOpen){ msOpen = null; renderForm(); } }, 120); }
+function addVal(k, v){ form[k].push(v); dirty(); renderForm(); refreshRight(); }
+function rmVal(k, v){ form[k] = form[k].filter(x => x !== v); dirty(); renderForm(); refreshRight(); }
+function setCls(k){ form.cls = form.cls === k ? '' : k; dirty(); renderForm(); refreshRight(); }
+
+const sortedObj = o => Object.keys(o).sort().map(k => [k, o[k]]);
+function snapshot(){ return JSON.stringify({c:form.condition, k:form.cls, cr:[...form.crit].sort(), t:[...form.trans].sort(), x:form.text,
+                                            a:sortedObj(form.adj), w:sortedObj(form.adjWhy)}); }
+let cleanSnap = '';
+function dirty(){ document.getElementById('btnSave').disabled = snapshot() === cleanSnap; if (document.getElementById('fbar').innerHTML) renderFbar(); }
+function loadForm(){
+  const s = S().saved;
+  savedSnap = s ? {...s} : null;
+  form = s ? {condition:s.condition, cls:s.cls, crit:[...s.crit], trans:[...s.trans], text:s.text, pubmed:[...s.pubmed],
+              adj:{...(s.adj || {})}, adjWhy:{...(s.adjWhy || {})}}
+           : {condition:'', cls:'', crit:[], trans:[], text:'', pubmed:[], adj:{}, adjWhy:{}};
+  cleanSnap = snapshot();
+  dirty();
+}
+/* ---------- Copier / coller une interprétation d'une occurrence à une autre ----------
+   Le presse-papiers est propre à Radiant (localStorage dans la maquette) : il survit au changement
+   d'occurrence. On copie le formulaire courant ou une version de l'Historique ; coller ouvre un aperçu
+   où l'on choisit les champs, puis remplit le formulaire sans sauvegarder. */
+const CLIP_KEY = 'radiant-maquette-interp-clip';
+const getClip = () => { try { return JSON.parse(localStorage.getItem(CLIP_KEY)); } catch { return null; } };
+const occLabel = () => `${S().ann.symbol} ${S().hgvsg} · patient ${S().patient}`;
+const isEmpty = v => !v.condition && !v.cls && !v.crit.length && !v.trans.length && !v.text && !v.pubmed.length;
+function copyInterp(v, what){
+  const clip = {from:{scen, label:occLabel(), what}, on:'2026-12-18',
+                v:{condition:v.condition, cls:v.cls, crit:[...v.crit], trans:[...v.trans], text:v.text, pubmed:[...v.pubmed]}};
+  localStorage.setItem(CLIP_KEY, JSON.stringify(clip));
+  renderFbar();
+  toast(`Interprétation copiée. Ouvrez une autre occurrence et cliquez sur « Coller ».`, 'info');
+}
+function copyForm(){ copyInterp(form, 'formulaire'); }
+// Restaurer : recopie une ancienne version de cette occurrence dans le formulaire, pondérations comprises
+// (même occurrence). Rien n'est sauvegardé ; la version sauvegardée ensuite garde la date restaurée.
+function restoreVersion(i){
+  const e = S().history[i], v = e.snap;
+  form = {condition:v.condition, cls:v.cls, crit:[...v.crit], trans:[...v.trans], text:v.text, pubmed:[...v.pubmed],
+          adj:{...(v.adj || {})}, adjWhy:{...(v.adjWhy || {})}, restoredFrom:`${fmtDate(e.on)} (${e.by})`};
+  dirty(); renderForm(); renderFbar(); refreshRight(); renderPane();
+  toast(`Version du ${fmtDate(e.on)} restaurée dans le formulaire. Vérifiez puis sauvegardez.`, 'info');
+}
+function copyVersion(i){ const e = S().history[i]; copyInterp(e.snap, `version du ${fmtDate(e.on)} (${e.by})`); }
+function renderFbar(){
+  const c = getClip(), same = c && c.from.scen === scen;
+  document.getElementById('fbar').innerHTML = `
+    <span class="clip">${c ? `Copiée : <b>${esc(c.from.label)}</b>${same ? ' (cette occurrence)' : ''}` : 'Aucune interprétation copiée'}</span>
+    <button class="btn ghost xs" onclick="copyForm()" ${isEmpty(form) ? 'disabled' : ''} title="Copier le contenu du formulaire pour le coller dans une autre occurrence">${ic('copy')}Copier</button>
+    <button class="btn outline xs" onclick="askPaste()" ${c ? '' : 'disabled'} title="Remplir le formulaire avec l'interprétation copiée">${ic('paste')}Coller</button>`;
+}
+const PFIELDS = [
+  ['condition','Condition MONDO', v => esc(v.condition)],
+  ['cls','Classification', v => v.cls ? CL[v.cls].label : ''],
+  ['crit','Critères', v => v.crit.join(', ')],
+  ['trans','Transmission', v => esc(v.trans.join(', '))],
+  ['text','Interprétation', v => esc(v.text)],
+  ['pubmed','PubMed', v => v.pubmed.map(x => 'PMID ' + x).join(', ')],
+];
+function askPaste(){
+  const c = getClip(); if (!c) return;
+  const other = c.from.scen !== scen, sameGene = other && SCEN[c.from.scen]?.ann.symbol === S().ann.symbol;
+  document.getElementById('dlgRoot').innerHTML = `
+    <div class="ov2" onclick="closeDlg()"></div>
+    <div class="adlg wide" role="dialog" aria-label="Coller une interprétation">
+      <div>
+        <div class="ttl">Coller une interprétation</div>
+        <div class="desc">Copiée de <b>${esc(c.from.label)}</b> (${esc(c.from.what)}). Cochez les champs à reprendre.</div>
+      </div>
+      <div class="pst">${PFIELDS.map(([k, lab, f]) => { const val = f(c.v);
+        return `<label class="${val ? '' : 'empty-v'}"><input type="checkbox" data-k="${k}" ${val ? 'checked' : 'disabled'}>
+          <span class="k">${lab}</span><span class="v">${val || '—'}</span></label>`; }).join('')}</div>
+      ${other && !sameGene ? `<div class="pnote warn">${ic('alert')}<span>Autre gène (${SCEN[c.from.scen].ann.symbol} → ${S().ann.symbol}). La classe et les critères ACMG sont propres à chaque variant : vérifiez-les avant de sauvegarder.</span></div>`
+        : other ? `<div class="pnote">${ic('info')}<span>Même gène, autre occurrence : vérifiez que les critères liés au cas (PS2, PM3, PP4…) s'appliquent.</span></div>` : ''}
+      ${!isEmpty(form) ? `<div class="pnote">${ic('info')}<span>Les champs cochés remplacent ceux du formulaire. Rien n'est sauvegardé avant « Sauvegarder l'interprétation ».</span></div>` : ''}
+      <div class="ft"><button class="btn outline" onclick="closeDlg()">Annuler</button><button class="btn primary" onclick="doPaste()">${ic('paste')}Coller dans le formulaire</button></div>
+    </div>`;
+}
+function doPaste(){
+  const c = getClip(), keys = [...document.querySelectorAll('.pst input:checked')].map(i => i.dataset.k);
+  keys.forEach(k => { form[k] = Array.isArray(c.v[k]) ? [...c.v[k]] : c.v[k]; });
+  form.copiedFrom = c.from.label;
+  closeDlg(); dirty(); renderForm(); renderFbar(); refreshRight();
+  toast(`${keys.length} champ${keys.length > 1 ? 's' : ''} collé${keys.length > 1 ? 's' : ''}. Vérifiez puis sauvegardez.`, 'info');
+}
+
+function cancelForm(){ loadForm(); renderAll(); toast('Modifications annulées.','info'); }
+
+/* Sauvegarde : AlertDialog « Écraser l'interprétation ? » si une interprétation existe déjà */
+function askSave(){
+  if (!savedSnap) return doSave();
+  document.getElementById('dlgRoot').innerHTML = `
+    <div class="ov2" onclick="closeDlg()"></div>
+    <div class="adlg" role="alertdialog">
+      <div class="row">${ic('alert')}<div>
+        <div class="ttl">Écraser l'interprétation ?</div>
+        <div class="desc">La soumission de ces modifications remplacera l'interprétation du variant existante au sein de votre organisation. Elle restera consultable dans l'onglet <b>Historique</b>.</div>
+      </div></div>
+      <div class="ft"><button class="btn outline" onclick="closeDlg()">Retourner</button><button class="btn primary" onclick="closeDlg();doSave()">Soumettre les modifications</button></div>
+    </div>`;
+}
+function closeDlg(){ document.getElementById('dlgRoot').innerHTML = ''; }
+function doSave(){
+  const today = '2026-12-18';
+  const snap = {condition:form.condition, cls:form.cls, crit:[...form.crit], trans:[...form.trans], text:form.text, pubmed:[...form.pubmed],
+                adj:{...form.adj}, adjWhy:{...form.adjWhy}};
+  if (isAdjusted()) { const v = verdict(true); snap.verdict = {cls:v.k, pts:v.pts}; }
+  if (form.copiedFrom) snap.copiedFrom = form.copiedFrom;
+  if (form.restoredFrom) snap.restoredFrom = form.restoredFrom;                          // version restaurée                                // provenance d'un collage   // verdict pondéré au moment de la sauvegarde
+  // L'historique garde la version complète, pas les différences
+  S().history.unshift({type:'interp', on:today, by:'Vous', org:'CHU Sainte-Justine', snap:JSON.parse(JSON.stringify(snap))});
+  S().saved = {...snap, by:'Vous', on:today};
+  openHist.clear(); loadForm(); renderAll();
+  toast('Interprétation enregistrée — ajoutée à l\'historique.');
+}
+
+/* ======================================================================
+   Panneau de droite : 3 onglets
+   ====================================================================== */
+function renderTabs(){
+  const r = S().radiant, n = S().history.length;
+  const t2 = r ? clsBadge(verdict(true).k) : '<span class="n">—</span>';
+  document.getElementById('rtabs').innerHTML = `
+    <button role="tab" class="${tab==='annotations'?'on':''}" onclick="setTab('annotations')">Annotations</button>
+    <button role="tab" class="${tab==='classification'?'on':''}" onclick="setTab('classification')">Classification Radiant ${t2}</button>
+    <button role="tab" class="${tab==='historique'?'on':''}" onclick="setTab('historique')">Historique <span class="n">${n}</span></button>`;
+}
+function setTab(t){ tab = t; syncHash(); renderTabs(); renderPane(); document.getElementById('rpane').scrollTop = 0; }
+function refreshRight(){ renderTabs(); if (tab === 'classification') { const st = document.getElementById('rpane').scrollTop; renderPane(); document.getElementById('rpane').scrollTop = st; } }
+function renderPane(){
+  const el = document.getElementById('rpane');
+  el.innerHTML = tab === 'annotations' ? paneAnnotations() : tab === 'classification' ? paneClassification() : paneHistory();
+}
+
+/* ---------- Onglet 1 : Annotations (contenu actuel du panneau, inchangé) ---------- */
+function paneAnnotations(){
+  const a = S().ann;
+  const row = (k, v) => `<div class="drow"><span class="k">${k}</span><span class="v">${v ?? '<span class="muted">—</span>'}</span></div>`;
+  const counts = o => Object.keys(o).length ? Object.entries(o).map(([k,n]) => clsBadge(k, ` <span class="cnt">${n}</span>`)).join(' ') : null;
+  const classif = [];
+  if (a.clinvar.length) classif.push(row('ClinVar', a.clinvar.map(k => clsBadge(k)).join(' ')));
+  if (Object.keys(a.exomiser).length) classif.push(row('Exomiser', counts(a.exomiser)));
+  return `
+    <div class="rcard">
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="flex:1;min-width:120px;display:flex;flex-direction:column;gap:6px">
+          <a class="gene">${a.symbol} ${ic('arrowUR')}</a>
+          ${a.aa ? `<b style="font-size:13px">${a.aa}</b>` : ''}
+          <a class="xs">Ensembl ${ic('arrowUR')}</a>
+        </div>
+        <div style="flex:1.4;min-width:200px;display:flex;flex-direction:column;gap:4px">
+          ${row('Conséquence', `<span class="conseq"><i class="imp ${a.impact}"></i>${a.conseq}</span>`)}
+          ${row('Changement cDNA', `<span class="mono">${a.cdna}</span>`)}
+          ${row('ID du transcrit', `<a class="mono">${a.tx}</a>${a.mane ? '<span class="mane">MANE</span>' : ''}`)}
+          ${a.exon ? row('Exon', `<span class="mono">${a.exon}</span>`) : ''}
+        </div>
+      </div>
+    </div>
+    <div class="rcard">
+      <div class="sec"><h4>Interprétations</h4>
+        ${Object.keys(a.network).length ? row('Mon Réseau', counts(a.network)) : '<span class="muted xs">Aucune donnée d\'interprétation rapportée</span>'}</div>
+      <div class="sec"><h4>Classification</h4>
+        ${classif.length ? classif.join('') : '<span class="muted xs">Aucune donnée de classification rapportée</span>'}</div>
+      <div class="sec"><h4>Gène</h4>
+        ${row('pLI', `<a class="mono">${a.pli}</a>`)}${row('LOEUF', `<a class="mono">${a.loeuf}</a>`)}${row('SpliceAI', `<a class="mono">${a.spliceai}</a>`)}</div>
+      <div class="sec"><h4>Fréquences</h4>
+        ${row('Affectés', `<span class="mono">${a.affected}</span>`)}${row('Non affectés', `<span class="mono">${a.nonAffected}</span>`)}${row('gnomAD', a.gnomad ? `<a class="mono">${a.gnomad}</a>` : null)}</div>
+      <div class="sec"><h4>Scores Fonctionnels</h4>
+        ${a.scores.map(([k,v]) => row(k, `<span class="mono">${v}</span>`)).join('')}</div>
+    </div>
+    <div class="rcard">
+      <div class="sec"><h4>Associations Cliniques (OMIM)</h4>
+        ${a.omim.map(([n,modes]) => row(`<a>${n}</a>`, modes.map(m => `<span class="badge outline">${m}</span>`).join(' '))).join('')}</div>
+    </div>`;
+}
+
+/* ---------- Onglet 2 : Classification Radiant ----------
+   Un verdict compact, puis une ligne par critère : sens, code, preuve courte, force (modifiable), points.
+   Le détail (définition, justification complète, source, valeurs) s'ouvre au clic sur la ligne. */
+const openRows = new Set();
+let othersOpen = false;
+function toggleOthers(){ othersOpen = !othersOpen; refreshRight(); }
+function toggleRow(b){ openRows.has(b) ? openRows.delete(b) : openRows.add(b); refreshRight(); }
+function paneClassification(){
+  const s = S(), r = s.radiant;
+  if (!r) return `
+    <div class="verdict">
+      <div class="top"><span class="bigcls" style="background:var(--muted);border-color:var(--border);color:var(--muted-fg)">Non classé</span></div>
+      <div style="font-size:13px">${s.ncReason}</div>
+      <div class="meta">Règles v1.5 · transcrit MANE Select <span class="mono">${s.ann.tx}</span></div>
+    </div>
+    <div class="foot">${ic('info')}<span>Les critères ACMG de cette occurrence sont à évaluer dans le formulaire.</span></div>`;
+
+  const R = verdict(false), A = verdict(true), adj = isAdjusted(), k = A.k;
+  // Échelle : −12 à 16 points ; repère plein = verdict retenu, repère creux = calcul de Radiant s'il diffère
+  const lo = -12, hi = 16, pos = v => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 100);
+  const segs = [[lo,-6.5,'var(--c-b)'],[-6.5,-0.5,'var(--c-lb-bar)'],[-0.5,5.5,'var(--c-vus-bar)'],[5.5,9.5,'var(--c-lp)'],[9.5,hi,'var(--c-p)']];
+  const ruler = `<div class="ruler" role="img" aria-label="${A.pts} points sur l'échelle des classes">
+      <div class="segs">${segs.map(([a,b,c]) => `<div style="width:${pos(b)-pos(a)}%;background:${c};opacity:.8"></div>`).join('')}</div>
+      ${adj && R.pts !== A.pts ? `<div class="mk ghost" style="left:${pos(R.pts)}%" title="Calcul de Radiant : ${R.pts} points"></div>` : ''}
+      <div class="mk" style="left:${pos(A.pts)}%"></div>
+      <div class="ticks">${[-6,0,6,10].map(v => `<span style="left:${pos(v - .5)}%">${v}</span>`).join('')}</div>
+    </div>`;
+
+  // Une seule ligne d'état : concordance avec le formulaire, puis pondération éventuelle
+  const st = [];
+  if (!form.cls) st.push(`<span>Formulaire sans classe</span>`);
+  else if (form.cls === k) st.push(`<span class="ok">${ic('check')} Concorde avec le formulaire</span>`);
+  else st.push(`<span class="diff">${ic('alert')} Formulaire : ${CL[form.cls].label}</span>`);
+  if (adj) st.push(`<span>Pondéré par vous · Radiant : ${CL[R.k].label}, ${R.pts} pts</span> <button class="lnk" onclick="resetAdj()">Rétablir</button>`);
+  const adoptBtn = form.cls !== k || (adj && !form.cls)
+    ? `<button class="btn outline xs act" onclick="adopt()">${ic('arrowL')}Reprendre dans le formulaire</button>` : '';
+
+  const row = (c, cx) => {
+    const b = baseOf(c), s0 = effSt(c, cx), rs = radiantSt(c, cx), mod = s0 !== rs, off = s0 === 'off', p = ptsOf(b, s0), open = openRows.has(b);
+    const sel = `<select class="stsel ${mod ? 'mod' : ''}" aria-label="Force de ${b}" title="${mod ? 'Radiant : ' + (rs === 'off' ? 'écarté' : STRENGTH_FR[rs]) : 'Changer la force'}"
+        onclick="event.stopPropagation()" onchange="setAdj('${b}',this.value)">
+        ${['off', ...strengthOptions(b)].map(o => `<option value="${o}" ${o === s0 ? 'selected' : ''}>${o === 'off' ? 'Non retenu' : STRENGTH_FR[o]}</option>`).join('')}
+      </select>`;
+    const more = open ? `<div class="cr-more">
+        <div><b>${b}</b> — ${c.lab || ACMG_LAB[b]}</div>
+        <div class="why">${c.why}</div>
+        ${c.reason ? `<div class="note">Écarté par Radiant : ${c.reason}</div>` : ''}
+        ${c.det ? `<table>${c.det.map(([x,y]) => `<tr><td>${x}</td><td class="mono">${y}</td></tr>`).join('')}</table>` : ''}
+        <div class="src">${c.kind ? (mod ? 'Retenu par vous' : '') : c.scope === 'cas' ? 'Preuve propre à ce cas' : 'Preuve propre au variant'}${c.src ? ' · source : ' + c.src : ''}${mod && !c.kind ? ' · force calculée par Radiant : ' + (rs === 'off' ? 'écarté' : STRENGTH_FR[rs]) : ''}</div>
+        ${mod ? `<input class="inp" placeholder="Raison de la pondération (facultative, gardée avec l'interprétation)" value="${esc(form.adjWhy[b] || '')}" oninput="setWhy('${b}',this.value)">` : ''}
+      </div>` : '';
+    return `<div class="cr ${off ? 'off' : ''} ${c.kind ? 'oth' : ''} ${open ? 'open' : ''}">
+      <div class="cr-main" onclick="toggleRow('${b}')">
+        <span class="dir ${c.kind ? 'o' : cx ? 'x' : 'k'}" title="${c.kind ? 'Autre critère' : cx ? 'Écarté par Radiant' : 'Retenu par Radiant'}"></span>
+        <span class="cr-code">${b}</span>
+        <span class="cr-ev" title="${esc((c.short || '') + (cx ? ' — ' + (c.why2 || '') : ''))}">${c.short || ''}${cx && !mod && c.why2 ? ` <span class="muted">· ${c.why2}</span>` : ''}</span>
+        ${sel}
+        <span class="cr-pts ${p > 0 ? 'pos' : p < 0 ? 'neg' : 'zero'}">${off ? '0' : fmtPts(p)}</span>
+        ${ic('chevR')}
+      </div>${more}
+    </div>`;
+  };
+  // Critères retenus, triés par le poids que Radiant leur donne (ordre stable quand l'utilisateur pondère)
+  const kept = r.criteria.slice().sort((a, b) => Math.abs(points(b)) - Math.abs(points(a)));
+  const nBack = r.cancelled.filter(c => effSt(c, true) !== 'off').length;
+
+  return `
+    <div class="verdict">
+      <div class="top">
+        <span class="bigcls cls ${k}">${CL[k].full}</span>
+        <span class="pts"><b>${A.pts}</b> pts</span>
+        ${adoptBtn}
+      </div>
+      ${ruler}
+      <div class="status">${st.join('<span class="sep">|</span>')}</div>
+      ${A.capped ? `<div class="note">PP4 ne fait jamais passer de Prob. pathogénique à Pathogénique.</div>` : ''}
+      <div class="meta">Règles ${r.ruleset} · calculé le ${fmtDate(r.computedOn)} · transcrit MANE Select <span class="mono">${r.tx}</span></div>
+    </div>
+    <div class="sect"><span>Critères retenus par Radiant (${r.criteria.length})</span><span>pts</span></div>
+    <div class="crl">${kept.map(c => row(c, false)).join('')}</div>
+    ${r.cancelled.length ? `<div class="sect"><span>Écartés par Radiant (${r.cancelled.length})${nBack ? ` · ${nBack} réintégré${nBack > 1 ? 's' : ''}` : ''}</span></div>
+      <div class="crl">${r.cancelled.map(c => row(c, true)).join('')}</div>` : ''}
+    ${(() => { const o = otherCrit(r), nOn = o.filter(c => effSt(c, true) !== 'off').length, nM = o.filter(c => c.kind === 'manual').length;
+      return `<button class="sect sect-btn" onclick="toggleOthers()" aria-expanded="${othersOpen}">
+          <span>${ic('chevR')} Autres critères ACMG (${o.length}) · ${o.length - nM} non remplis, ${nM} non calculés${nOn ? ` · ${nOn} retenu${nOn > 1 ? 's' : ''} par vous` : ''}</span></button>
+        ${othersOpen ? `<div class="crl">${o.map(c => row(c, true)).join('')}</div>` : ''}`; })()}
+    <div class="foot">${ic('info')}<span>Cliquez sur une ligne pour sa justification ; changez la force pour pondérer le verdict. Seuils à valider par le laboratoire.</span></div>`;
+}
+function adopt(){
+  const r = S().radiant; if (!r) return;
+  form.cls = verdict(true).k;
+  allCrit().forEach(([c, cx]) => {
+    const b = baseOf(c), on = effSt(c, cx) !== 'off';
+    if (on && !form.crit.includes(b)) form.crit.push(b);
+    if (!on && form.adj[b]) form.crit = form.crit.filter(x => x !== b);   // retiré par l'utilisateur
+  });
+  dirty(); renderForm(); refreshRight();
+  toast('Classe et critères retenus repris dans le formulaire (non sauvegardé).','info');
+}
+function setAdj(base, st){
+  if (st === radiantStOfBase(base)) { delete form.adj[base]; delete form.adjWhy[base]; }
+  else form.adj[base] = st;
+  dirty(); refreshRight();
+}
+function setWhy(base, v){ if (v) form.adjWhy[base] = v; else delete form.adjWhy[base]; dirty(); }
+function resetAdj(){ form.adj = {}; form.adjWhy = {}; dirty(); refreshRight(); toast('Calcul de Radiant rétabli.','info'); }
+
+/* ---------- Onglet 3 : Historique de l'occurrence ---------- */
+const openHist = new Set();
+function toggleHist(i){ openHist.has(i) ? openHist.delete(i) : openHist.add(i); renderPane(); }
+const fmtShort = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-CA', {day:'numeric', month:'short', year:'numeric'});
+const stLabel = st => st === 'off' ? 'non retenu' : STRENGTH_FR[st];
+function paneHistory(){
+  const h = S().history;
+  const nI = h.filter(e => e.type === 'interp').length, nR = h.length - nI;
+  const filt = `<div class="hfilt">
+      <button class="${histFilter==='all'?'on':''}" onclick="setHF('all')">Tout (${h.length})</button>
+      <button class="${histFilter==='interp'?'on':''}" onclick="setHF('interp')">Interprétations (${nI})</button>
+      <button class="${histFilter==='radiant'?'on':''}" onclick="setHF('radiant')">Radiant (${nR})</button></div>`;
+  if (!h.length) return filt + `<div class="empty">Aucun historique pour cette occurrence.<br><span class="xs">La première interprétation sauvegardée apparaîtra ici.</span></div>`;
+  const firstInterp = h.findIndex(e => e.type === 'interp');
+  const line = (k, v) => `<div><span class="k">${k}</span>${v || '<span class="muted">—</span>'}</div>`;
+
+  const row = (e, i) => {
+    const open = openHist.has(i);
+    let sum, res, more;
+    if (e.type === 'interp') {
+      const v = e.snap;
+      sum = `<span class="who">${e.by}</span>${i === firstInterp ? '<span class="tag-cur">actuelle</span>' : ''}<span class="muted"> · ${e.org}${v.copiedFrom ? ' · collée' : ''}${v.restoredFrom ? ' · restaurée' : ''}</span>`;
+      res = v.cls ? clsBadge(v.cls) : '';
+      // La version complète, telle que sauvegardée
+      const adj = Object.entries(v.adj || {});
+      more = [
+        line('Condition', esc(v.condition)),
+        line('Classification', v.cls ? CL[v.cls].label : ''),
+        line('Critères', v.crit.join(', ')),
+        line('Transmission', esc(v.trans.join(', '))),
+        adj.length ? line('Pondérations', `verdict pondéré ${CL[v.verdict.cls].label}, ${v.verdict.pts} pts`) +
+          adj.map(([b, st]) => line('', `${b} : ${stLabel(st)}${v.adjWhy[b] ? ` <span class="muted">(${esc(v.adjWhy[b])})</span>` : ''}`)).join('') : '',
+        line('PubMed', v.pubmed.map(x => 'PMID ' + x).join(', ')),
+        `<div class="k" style="margin-top:4px">Interprétation</div>`,
+        `<div class="txt">${v.text ? esc(v.text) : '<span class="muted">—</span>'}</div>`,
+        v.copiedFrom ? `<div class="muted">Collée depuis ${esc(v.copiedFrom)}</div>` : '',
+        v.restoredFrom ? `<div class="muted">Restaurée depuis la version du ${esc(v.restoredFrom)}</div>` : '',
+        `<div class="hv-acts">${i !== firstInterp ? `<button class="btn outline xs" onclick="event.stopPropagation();restoreVersion(${i})" title="Remplacer le contenu du formulaire par cette version (non sauvegardé)">${ic('history')}Restaurer cette version</button>` : ''}
+          <button class="btn ghost xs" onclick="event.stopPropagation();copyVersion(${i})" title="Copier pour coller dans une autre occurrence">${ic('copy')}Copier</button></div>`,
+      ].join('');
+    } else {
+      sum = `<span class="who">Radiant ${e.ruleset}</span><span class="muted"> · classification automatique</span>`;
+      res = `${clsBadge(e.cls)} <span>${e.pts} pts</span>`;
+      more = [
+        line('Classification', `${CL[e.cls].label}, ${e.pts} pts`),
+        line('Critères', e.crit.map(c => { const b = c.split('_')[0], st = c.split('_')[1] || defaultStrength(b);
+          return `${b} ${STRENGTH_FR[st]} (${fmtPts(ptsOf(b, st))})`; }).join(', ')),
+      ].join('');
+    }
+    return `<div class="cr ${open ? 'open' : ''}">
+      <div class="hv-main" onclick="toggleHist(${i})">
+        <span class="hv-date">${fmtShort(e.on)}</span>
+        ${ic(e.type === 'interp' ? 'user' : 'bot')}
+        <span class="hv-sum">${sum}</span>
+        <span class="hv-res">${res}</span>
+        ${ic('chevR')}
+      </div>${open ? `<div class="hv-more">${more}</div>` : ''}
+    </div>`;
+  };
+  const list = h.map((e, i) => [e, i]).filter(([e]) => histFilter === 'all' || e.type === histFilter);
+  return filt + `<div class="crl">${list.map(([e, i]) => row(e, i)).join('')}</div>
+    <div class="foot">${ic('info')}<span>Cliquez sur une ligne pour voir la version complète. Les versions de Radiant sans effet sur cette occurrence ne sont pas listées.</span></div>`;
+}
+function setHF(f){ histFilter = f; openHist.clear(); renderPane(); }
+
+/* ======================================================================
+   Utilitaires
+   ====================================================================== */
+function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function toast(msg, kind){
+  const t = document.createElement('div'); t.className = 'toast ' + (kind || ''); t.textContent = msg;
+  document.getElementById('toasts').appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+function renderAll(){ renderHeader(); renderFbar(); renderForm(); renderTabs(); renderPane(); }
+function setScenario(k){ scen = k; histFilter = 'all'; openHist.clear(); openRows.clear(); othersOpen = false; document.getElementById('scenSel').value = k; loadForm(); syncHash(); renderAll(); }
+function syncHash(){ history.replaceState(null, '', `#scenario=${scen}&onglet=${tab}`); }
+function readHash(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (SCEN[p.get('scenario')]) scen = p.get('scenario');
+  if (['annotations','classification','historique'].includes(p.get('onglet'))) tab = p.get('onglet');
+}
+readHash(); setScenario(scen);
+</script>
+</body>
+</html>

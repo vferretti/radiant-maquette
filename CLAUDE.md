@@ -22,6 +22,9 @@ Chaque section vit dans son propre sous-répertoire, avec son propre `CLAUDE.md`
 - **`panel/`** — Panels de gènes : nouvelle sous-section de l'**Administration** (CRUD versionné des
   panels, modale de gènes reprise du query builder, export Excel, comparaison de panels/versions).
   Le référentiel HGNC (~19 k gènes) est inliné. Voir `panel/CLAUDE.md`.
+- **`interpretation/`** — Interprétation : modale d'interprétation germinale, formulaire inchangé
+  et panneau de droite en 3 onglets (Annotations, Classification Radiant ACMG, Historique).
+  Voir `interpretation/CLAUDE.md`.
 - *(à venir : autres sections — ex. `variants/`, `files/`… — chacune avec son `CLAUDE.md`.)*
 
 Claude charge automatiquement ce `CLAUDE.md` racine **plus** celui du sous-répertoire où l'on travaille : garder ici ce qui est **transversal**, mettre le **spécifique** dans le sous-répertoire de la section.
