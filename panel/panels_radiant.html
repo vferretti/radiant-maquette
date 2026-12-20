@@ -106,14 +106,16 @@
   .legend{font-size:15px;font-weight:600;margin-bottom:2px}
 
   /* ---- Badges ---- */
-  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 7px;font-size:12px;
-         font-weight:600;white-space:nowrap;border:1px solid transparent}
-  .badge.secondary{background:var(--muted);color:#334155}
-  .badge.outline{border-color:var(--border);color:var(--fg)}
-  .badge.primary{background:#dff6ff;color:#0a5a7d}
-  .badge.green{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
-  .badge.red{background:var(--err-bg);color:var(--err);border-color:var(--err-bd)}
-  .badge.amber{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+  /* = Badge de Radiant (components/base/shadcn/badge.tsx) : sans bordure, text-xs font-medium px-1.5 py-0.5 ;
+     couleurs du thème (tailwind.base.css : --color-green = green-300/20 sur green-800, etc.) */
+  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 6px;font-size:12px;line-height:16px;
+         font-weight:500;white-space:nowrap;border:0}
+  .badge.primary{background:#0975a2;color:#f8fafc}                        /* default */
+  .badge.secondary{background:#f1f5f9;color:#09344a}
+  .badge.outline{box-shadow:inset 0 0 0 1px var(--border);color:var(--fg)}
+  .badge.green{background:rgba(134,239,172,.2);color:#166534}
+  .badge.red{background:rgba(248,113,113,.2);color:#b91c1c}
+  .badge.amber{background:rgba(245,158,11,.2);color:#92400e}
 
   /* ---- Filtres / DataTable ---- */
   .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -160,6 +162,7 @@
   .sheet-hd .x{position:absolute;right:16px;top:16px}
   .sheet-bd{flex:1;overflow:auto;padding:24px}
   .sheet-ft{border-top:1px solid var(--border);padding:16px 24px;display:flex;justify-content:flex-end;gap:8px}
+  .sheet-ft .ft-left{margin-right:auto;display:flex;gap:8px}
   .tabs{display:flex;gap:2px;margin-bottom:-1px}
   .tab{padding:8px 12px;font-size:13.5px;color:var(--muted-fg);border-bottom:2px solid transparent;cursor:pointer;font-weight:500}
   .tab.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:650}
@@ -205,10 +208,27 @@
 
   /* chips de gènes */
   .chips{display:flex;flex-wrap:wrap;gap:4px}
-  .chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;border-radius:5px;padding:1px 6px;
-        background:var(--muted);color:#334155;border:1px solid var(--border)}
-  .chip.add{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
-  .chip.rem{background:var(--err-bg);color:var(--err);border-color:var(--err-bd);text-decoration:line-through}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:500;border-radius:6px;padding:2px 6px;
+        background:#f1f5f9;color:#09344a;border:0}                      /* = Badge secondary de Radiant */
+  .chip.add{background:rgba(134,239,172,.2);color:#166534}               /* = Badge green */
+  .chip.rem{background:rgba(248,113,113,.2);color:#b91c1c}               /* = Badge red */
+
+  /* modification de la liste de gènes (brouillon) */
+  .dt tr.g-ad td{background:var(--ok-bg)}
+  .dt tr.g-rm td{background:var(--err-bg)}
+  .dt tr.g-rm td b{color:var(--err)}
+  .dt tr.g-rm td.mono{color:#b91c1c;opacity:.7}
+  .dt tbody tr.g-ad:hover td{background:#dcfce7} .dt tbody tr.g-rm:hover td{background:#fee2e2}
+  .ed-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .ed-sub{display:flex;gap:14px;align-items:center;margin-bottom:10px;font-size:13px}
+  .sel-sum{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-fg)}
+  .sel-sum .btn.link{font-size:12px;height:auto;padding:0}
+  .ed-sub label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .ed-sum{margin-right:auto;display:flex;align-items:center;gap:6px;font-size:13.5px}
+  .btn.danger-outline{border-color:var(--err-bd);color:var(--err);background:var(--bg)}
+  .btn.danger-outline:hover{background:var(--err-bg)}
+  .chip .x{border:0;background:transparent;padding:0 0 0 3px;cursor:pointer;color:var(--muted-fg);font:inherit;line-height:1}
+  .chip .x:hover{color:var(--err)}
 
   /* versions */
   .ver{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
@@ -420,7 +440,7 @@ function renderList() {
       <td><span class="code-link" onclick="openEdit('${p.code}','info')">${esc(p.code)}</span>${hit ? `<span class="hit">${ic('check')} contient ${esc(hit)}</span>` : ''}
           <div class="sub">${esc(p.label)}</div></td>
       <td class="num"><a onclick="openEdit('${p.code}','genes')">${v.genes.length}</a></td>
-      <td><a onclick="openEdit('${p.code}','versions')"><span class="badge primary">v${v.v}</span></a></td>
+      <td><a onclick="openEdit('${p.code}','versions')"><span class="badge secondary">v${v.v}</span></a></td>
       <td><div>${v.date}</div><div class="sub">${esc(v.author)}</div></td>
       <td>${p.versions[0].date}</td>
       <td class="ctr" style="position:relative"><button class="btn ghost icon xs" aria-label="Actions" onclick="rowMenu(event,'${p.code}')">${ic('ellipsisV')}</button></td>
@@ -448,9 +468,8 @@ function rowMenu(e, code) {
   const m = document.createElement('div'); m.className = 'menu'; m.dataset.tmp = 1;
   m.style.right = '8px'; m.style.top = '34px';
   m.innerHTML = `
-    <div class="mi" onclick="closeMenus();openEdit('${code}','genes')">${ic('eye')}Voir</div>
     <div class="mi" onclick="closeMenus();openEdit('${code}','info')">${ic('pencil')}Modifier</div>
-    <div class="mi" onclick="closeMenus();openEdit('${code}','genes');openUpload('edit','${code}')">${ic('upload')}Modifier la liste de gènes</div>
+    <div class="mi" onclick="closeMenus();openEdit('${code}','genes');startGeneEdit()">${ic('upload')}Modifier la liste de gènes</div>
     <div class="mi" onclick="closeMenus();openEdit('${code}','versions')">${ic('history')}Historique des versions</div>
     <div class="mi" onclick="closeMenus();exportPanel('${code}')">${ic('download')}Exporter (Excel)</div>
     <div class="mi" onclick="closeMenus();openDuplicate('${code}')">${ic('copy')}Dupliquer</div>
@@ -472,6 +491,7 @@ function openDuplicate(code) {
   openCreate({from: `${code} v${cur(p).v}`, genes: [...cur(p).genes], draft: {code: (code + '_COPIE').slice(0, 50),
     label: p.label + ' (copie)', desc: p.desc}});
 }
+/* Comme Membres / Organisations / Rôles de Radiant : ouvrir un panel = ouvrir son formulaire (pas de mode lecture seule). */
 function openEdit(code, tab) {
   const p = byCode(code);
   sheet = {mode: 'edit', code, id: p.id, tab: tab || 'info', errors: {}, gq: '', vsel: new Set(),
@@ -479,7 +499,20 @@ function openEdit(code, tab) {
   renderSheet();
 }
 function closeSheet() { sheet = null; document.getElementById('sheetRoot').innerHTML = ''; }
-function setTab(t) { sheet.tab = t; renderSheet(); }
+/* Fermeture ou changement d'onglet demandés par l'utilisateur : protégés s'il reste des modifications de gènes non enregistrées. */
+function guard(next) {
+  if (!edDirty()) { if (sheet) sheet.ed = null; return next(); }
+  guardNext = next;
+  document.getElementById('dlgRoot').innerHTML = `<div class="ov2" onclick="closeDlg()"></div>
+    <div class="dlg adlg" role="alertdialog"><div class="row">${ic('info')}<div>
+      <div class="ttl">Abandonner les modifications ?</div>
+      <div class="desc">Les changements apportés à la liste de gènes n'ont pas été enregistrés et seront perdus.</div></div></div>
+      <div class="ft"><button class="btn outline" onclick="closeDlg()">Continuer la modification</button>
+        <button class="btn destructive" onclick="closeDlg();sheet.ed=null;guardNext()">Abandonner</button></div></div>`;
+}
+let guardNext = null;
+const requestClose = () => guard(closeSheet);
+function setTab(t) { guard(() => { sheet.tab = t; renderSheet(); }); }
 function bindDraft(k, el) { sheet.draft[k] = el.value; }
 
 function field(k, label, opts = {}) {
@@ -505,13 +538,13 @@ function createGenes() {
   const g = sheet.genes, err = sheet.errors.genes;
   return `<hr class="sep">
     <div class="legend">Gènes</div>
-    <div class="hint" style="margin:0 0 12px">Collez une liste d'identifiants ou téléversez un fichier. La liste deviendra la version v1 du panel.</div>
+    <div class="hint" style="margin:0 0 12px">Ajoutez des gènes en collant une liste d'identifiants ou en téléversant un fichier ; retirez-les d'un clic sur ×. La liste deviendra la version v1 du panel.</div>
     ${sheet.from ? `<div class="alert info" style="margin-bottom:12px">Liste reprise de <b>${esc(sheet.from)}</b>.</div>` : ''}
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-      <button class="btn outline sm" onclick="openUpload('create')">${ic('upload')}${g.length ? 'Remplacer la liste de gènes' : 'Téléverser une liste de gènes'}</button>
-      ${g.length ? `<span class="badge primary">${plural(g.length, 'gène', 'gènes')}</span>` : ''}
+      <button class="btn outline sm" onclick="openUpload('create')"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>Ajouter des gènes</button>
+      ${g.length ? `<span class="badge secondary">${plural(g.length, 'gène', 'gènes')}</span><button class="btn link xs" onclick="sheet.genes=[];renderSheet()">Tout retirer</button>` : ''}
     </div>
-    ${g.length ? `<div class="chips">${g.slice(0, 80).map(x => `<span class="chip">${x}</span>`).join('')}${g.length > 80 ? `<span class="muted sm">… et ${g.length - 80} autres</span>` : ''}</div>`
+    ${g.length ? `<div class="chips">${[...g].sort().map(x => `<span class="chip">${x}<button class="x" title="Retirer ${x}" onclick="sheet.genes=sheet.genes.filter(y=>y!=='${x}');renderSheet()">×</button></span>`).join('')}</div>`
       : `<div class="muted sm" style="border:1px dashed var(--input);border-radius:8px;padding:18px;text-align:center">Aucun gène pour l'instant.</div>`}
     ${err ? `<div class="ferr">${err}</div>` : ''}`;
 }
@@ -521,16 +554,16 @@ function addedIn(p) {   // version depuis laquelle chaque gène est présent san
   return res;
 }
 function genesTab(p) {
+  if (sheet.ed) return genesEditTab(p);
   const v = cur(p), since = addedIn(p), q = sheet.gq.toUpperCase();
   const list = [...v.genes].sort().filter(g => !q || g.toUpperCase().includes(q) || ensOf(g).includes(q));
   return `
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
       <div class="inp-wrap" style="width:240px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input class="inp sm" id="gq" placeholder="Filtrer les gènes" value="${esc(sheet.gq)}" oninput="sheet.gq=this.value;renderSheet(true)"></div>
-      <span class="muted sm">${list.length} / ${v.genes.length}</span>
+      ${genesCount(list.length, v.genes.length, 0)}
       <span style="flex:1"></span>
       <button class="btn outline sm" onclick="exportPanel('${p.code}')">${ic('download')}Exporter (Excel)</button>
-      <button class="btn primary sm" onclick="openUpload('edit','${p.code}')">${ic('upload')}Modifier la liste de gènes</button>
     </div>
     <div class="tbl-wrap" style="max-height:calc(100vh - 290px)">
       <table class="dt"><thead><tr><th>Symbole</th><th>ID Ensembl</th><th>Présent depuis</th></tr></thead>
@@ -539,13 +572,84 @@ function genesTab(p) {
         || '<tr><td colspan="3" class="muted ctr">Aucun gène.</td></tr>'}</tbody></table>
     </div>`;
 }
+/* ===================== Modification de la liste de gènes =====================
+   Brouillon en place dans l'onglet Gènes : la liste reste visible, chaque gène se retire d'un clic
+   (ou en lot par cases à cocher), « + Ajouter des gènes » ouvre la modale de Radiant. Les retraits restent
+   affichés (en rouge, « Annuler ») et les ajouts en vert. Rien n'est enregistré avant la confirmation. */
+function startGeneEdit() {
+  const g = cur(byCode(sheet.code)).genes;
+  sheet.tab = 'genes'; sheet.gq = ''; sheet.ed = {base: [...g], next: [...g], chk: new Set()};
+  renderSheet();
+}
+const edAdded = () => sheet.ed.next.filter(g => !sheet.ed.base.includes(g));
+const edRemoved = () => sheet.ed.base.filter(g => !sheet.ed.next.includes(g));
+const edDirty = () => !!(sheet?.ed && (edAdded().length || edRemoved().length));
+function rerenderGenes() {
+  const y = document.getElementById('gtbl')?.scrollTop || 0;
+  renderSheet(); const t = document.getElementById('gtbl'); if (t) t.scrollTop = y;
+}
+function edRemove(gs) { sheet.ed.next = sheet.ed.next.filter(g => !gs.includes(g)); gs.forEach(g => sheet.ed.chk.delete(g)); rerenderGenes(); }
+function edRestore(g) { if (!sheet.ed.next.includes(g)) sheet.ed.next.push(g); rerenderGenes(); }
+function edCheck(g, on) { on ? sheet.ed.chk.add(g) : sheet.ed.chk.delete(g); rerenderGenes(); }
+function edRows() {
+  const e = sheet.ed, q = sheet.gq.toUpperCase();
+  return [...new Set([...e.base, ...e.next])].sort().map(g => ({g, st: !e.next.includes(g) ? 'rm' : !e.base.includes(g) ? 'ad' : ''}))
+    .filter(r => (!q || r.g.toUpperCase().includes(q) || ensOf(r.g).includes(q)));
+}
+function edClearSel() { sheet.ed.chk.clear(); rerenderGenes(); }
+/* Compteur au-dessus du tableau, comme les tableaux de Radiant (data-table-selection-summary.tsx) :
+   « Résultats » / « N affichés sur T » sans sélection ; « N éléments sélectionnés · Effacer la sélection » sinon. */
+function genesCount(shown, total, nsel) {
+  if (nsel) return `<span class="sel-sum">${plural(nsel, 'gène sélectionné', 'gènes sélectionnés')}<button class="btn link" onclick="edClearSel()">Effacer la sélection</button></span>`;
+  return `<span class="sel-sum">${shown === total ? plural(total, 'gène', 'gènes') : `${shown} affichés sur ${total}`}</span>`;
+}
+function edCheckAll(on) { edRows().filter(r => r.st !== 'rm').forEach(r => on ? sheet.ed.chk.add(r.g) : sheet.ed.chk.delete(r.g)); rerenderGenes(); }
+function genesEditTab(p) {
+  const e = sheet.ed, since = addedIn(p), rows = edRows(), n = e.chk.size;
+  const pickable = rows.filter(r => r.st !== 'rm');
+  return `
+    <div class="ed-tools">
+      <div class="inp-wrap" style="width:220px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="inp sm" id="gq" placeholder="Filtrer les gènes" value="${esc(sheet.gq)}" oninput="sheet.gq=this.value;renderSheet(true)"></div>
+      <span style="flex:1"></span>
+      <span ${n ? '' : 'title="Sélectionner au moins un gène"'}><button class="btn danger-outline sm" ${n ? '' : 'disabled'} onclick="edRemove([...sheet.ed.chk])">${ic('trash')}Retirer la sélection</button></span>
+      <button class="btn primary sm" onclick="openUpload('draft',null,'add')"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>Ajouter des gènes</button>
+    </div>
+    <div class="ed-sub">
+      ${genesCount(rows.filter(r => r.st !== 'rm').length, e.next.length, n)}
+    </div>
+    <div class="tbl-wrap" id="gtbl" style="max-height:calc(100vh - 330px)">
+      <table class="dt"><thead><tr>
+        <th style="width:34px"><input type="checkbox" title="Sélectionner les gènes affichés" ${pickable.length && pickable.every(r => e.chk.has(r.g)) ? 'checked' : ''} onchange="edCheckAll(this.checked)"></th>
+        <th>Symbole</th><th>ID Ensembl</th><th>Statut</th><th style="width:110px"></th></tr></thead>
+      <tbody>${rows.map(({g, st}) => `<tr class="${st ? 'g-' + st : ''}">
+        <td>${st === 'rm' ? '' : `<input type="checkbox" ${e.chk.has(g) ? 'checked' : ''} onchange="edCheck('${g}',this.checked)">`}</td>
+        <td><b>${g}</b></td><td class="mono">${ensOf(g) || '<span class="muted">—</span>'}</td>
+        <td>${st === 'rm' ? '<span class="badge red">Retiré</span>' : st === 'ad' ? '<span class="badge green">Ajouté</span>'
+          : `<span class="muted sm">depuis v${since[g]}</span>`}</td>
+        <td class="ctr">${st === 'rm' ? `<button class="btn ghost xs" title="Annuler le retrait" onclick="edRestore('${g}')">${ic('x')}Annuler</button>`
+          : st === 'ad' ? `<button class="btn ghost xs" title="Annuler l'ajout" onclick="edRemove(['${g}'])">${ic('x')}Annuler</button>`
+          : `<button class="btn ghost icon xs" title="Retirer ${g}" aria-label="Retirer ${g}" onclick="edRemove(['${g}'])">${ic('trash')}</button>`}</td>
+      </tr>`).join('') || `<tr><td colspan="5" class="muted ctr" style="padding:20px">Aucun gène.</td></tr>`}</tbody></table>
+    </div>`;
+}
+function edFooter() {
+  const a = edAdded().length, r = edRemoved().length;
+  return `<span class="ed-sum">${a || r ? `<span class="badge green">+${a} ajouté${a > 1 ? 's' : ''}</span><span class="badge red">−${r} retiré${r > 1 ? 's' : ''}</span>`
+      : '<span class="muted">Aucun changement</span>'}</span>
+    <button class="btn outline" onclick="guard(renderSheet)">Annuler les modifications</button>
+    <button class="btn primary" ${a || r ? '' : 'disabled'} onclick="edSave()">Enregistrer…</button>`;
+}
+function edSave() { const p = byCode(sheet.code); askVersion(p, [...sheet.ed.next], edAdded(), edRemoved(), [], 'edit'); }
+
 function versionsTab(p) {
   const vs = [...p.versions].reverse(), last = cur(p).v, n = sheet.vsel.size;
   return `<div class="ver-bar">
-      <label><input type="checkbox" ${n === vs.length ? 'checked' : ''} onchange="toggleAllVer(this.checked)"> Tout sélectionner</label>
-      <span class="muted sm">${n ? plural(n, 'version sélectionnée', 'versions sélectionnées') : 'Sélectionnez les versions à exporter.'}</span>
-      <button class="btn outline sm" style="margin-left:auto" ${n > 1 ? '' : 'disabled title="Sélectionnez au moins 2 versions"'} onclick="compareVersions()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Comparer</button>
-      <button class="btn outline sm" ${n ? '' : 'disabled'} onclick="exportVersions()">${ic('download')}Exporter (Excel)</button>
+      <label title="Tout sélectionner"><input type="checkbox" aria-label="Tout sélectionner" ${n === vs.length ? 'checked' : ''} onchange="toggleAllVer(this.checked)"></label>
+      ${n ? `<span class="sel-sum">${plural(n, 'version sélectionnée', 'versions sélectionnées')}<button class="btn link" onclick="toggleAllVer(false)">Effacer la sélection</button></span>`
+          : `<span class="sel-sum">${plural(vs.length, 'version', 'versions')}</span>`}
+      <span style="margin-left:auto" ${n > 1 ? '' : 'title="Sélectionner au moins 2 versions"'}><button class="btn outline sm" ${n > 1 ? '' : 'disabled'} onclick="compareVersions()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Comparer</button></span>
+      <span ${n ? '' : 'title="Sélectionner au moins une version"'}><button class="btn outline sm" ${n ? '' : 'disabled'} onclick="exportVersions()">${ic('download')}Exporter (Excel)</button></span>
     </div>` + vs.map(v => {
     const isCur = v.v === last;
     return `<div class="ver ${isCur ? 'cur' : ''} ${sheet.vsel.has(v.v) ? 'picked' : ''}">
@@ -569,11 +673,11 @@ function renderSheet(keepFocus) {
   if (!edit) {
     hd = `<div class="t">Ajouter un panel</div><div class="d">Un panel est une liste de gènes nommée et versionnée.</div>`;
     bd = infoForm() + createGenes();
-    ft = `<button class="btn outline" onclick="closeSheet()">Annuler</button><button class="btn primary" onclick="submitCreate()">Créer le panel</button>`;
+    ft = `<button class="btn outline" onclick="requestClose()">Annuler</button><button class="btn primary" onclick="submitCreate()">Créer le panel</button>`;
   } else {
     const v = cur(p);
     hd = `<div class="t">${esc(p.code)} <span class="muted" style="font-weight:500">— ${esc(p.label)}</span>
-        <span class="badge primary">v${v.v}</span></div>
+        <span class="badge secondary">v${v.v}</span></div>
       <div class="d">${plural(v.genes.length, 'gène', 'gènes')} · ID interne ${p.id}${p.code_history?.length ? ` · anciennement ${p.code_history.map(h => esc(h.from)).join(', ')}` : ''}</div>
       <div class="tabs">
         <div class="tab ${sheet.tab === 'info' ? 'on' : ''}" onclick="setTab('info')">Informations</div>
@@ -581,12 +685,21 @@ function renderSheet(keepFocus) {
         <div class="tab ${sheet.tab === 'versions' ? 'on' : ''}" onclick="setTab('versions')">Versions<span class="n">${p.versions.length}</span></div>
       </div>`;
     bd = sheet.tab === 'info' ? infoForm() : sheet.tab === 'genes' ? genesTab(p) : versionsTab(p);
-    ft = sheet.tab === 'info'
-      ? `<button class="btn outline" onclick="closeSheet()">Annuler</button><button class="btn primary" onclick="submitEdit()">Enregistrer</button>`
-      : `<button class="btn outline" onclick="closeSheet()">Fermer</button>`;
+    ft = sheet.tab === 'info'   // pied de page comme user-form-sheet.tsx : Supprimer à gauche, Annuler / Enregistrer à droite
+      ? `<span class="ft-left"><button class="btn destructive" onclick="askDelete('${p.code}')">Supprimer</button></span>
+        <button class="btn outline" onclick="requestClose()">Annuler</button><button class="btn primary" onclick="submitEdit()">Enregistrer</button>`
+      : sheet.ed ? edFooter()   // en modification : compteur à gauche, Annuler les modifications / Enregistrer… à droite
+      : sheet.tab === 'versions'   // pas d'action principale : une version naît d'une modification de la liste
+      ? `<span class="ft-left"><button class="btn destructive" onclick="askDelete('${p.code}')">Supprimer</button></span>
+        <button class="btn outline" onclick="requestClose()">Fermer</button>`
+      : sheet.tab === 'genes'   // consultation : Supprimer à gauche ; l'action principale à droite, là où viendra Enregistrer…
+      ? `<span class="ft-left"><button class="btn destructive" onclick="askDelete('${p.code}')">Supprimer</button></span>
+        <button class="btn outline" onclick="requestClose()">Fermer</button>
+        <button class="btn primary" onclick="startGeneEdit()">${ic('pencil')}Modifier la liste de gènes</button>`
+      : `<button class="btn outline" onclick="requestClose()">Fermer</button>`;
   }
-  root.innerHTML = `<div class="overlay" onclick="closeSheet()"></div>
-    <div class="sheet"><div class="sheet-hd">${hd}<button class="btn ghost icon xs x" aria-label="Fermer" onclick="closeSheet()">${ic('x')}</button></div>
+  root.innerHTML = `<div class="overlay" onclick="requestClose()"></div>
+    <div class="sheet"><div class="sheet-hd">${hd}<button class="btn ghost icon xs x" aria-label="Fermer" onclick="requestClose()">${ic('x')}</button></div>
     <div class="sheet-bd">${bd}</div><div class="sheet-ft">${ft}</div></div>`;
   if (keepFocus) { const i = document.getElementById('gq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
@@ -639,8 +752,8 @@ function submitEdit() {
 /* ===================== Modale de téléversement (UploadIdModal de Radiant) ===================== */
 let up = null;  // {ctx, code, action, value, files, matched, unmatched, tab, open}
 let upTimer = null;
-function openUpload(ctx, code) {
-  up = {ctx, code, action: 'add', value: '', files: [], matched: [], unmatched: [], tab: 'matched', open: true};
+function openUpload(ctx, code, action) {
+  up = {ctx, code, action: action || 'add', value: '', files: [], matched: [], unmatched: [], tab: 'matched', open: true};
   renderUpload();
   setTimeout(() => document.getElementById('upTa')?.focus(), 0);
 }
@@ -669,20 +782,12 @@ function onUpFiles(input) {
   });
 }
 function upClear() { up.value = ''; up.files = []; up.matched = []; up.unmatched = []; renderUpload(); }
-function upSetAction(a) { up.action = a; renderUpload(); }
 function renderUpload(keepFocus) {
   if (!up) return;
   const has = up.matched.length || up.unmatched.length;
   const p = up.code ? byCode(up.code) : null;
-  const actionSeg = up.ctx === 'edit' ? `
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="lbl" style="margin:0">Opération sur <b>${esc(p.code)} v${cur(p).v}</b> (${cur(p).genes.length} gènes)</span>
-      <div class="seg">
-        <button class="${up.action === 'add' ? 'on' : ''}" onclick="upSetAction('add')">Ajouter à la liste</button>
-        <button class="${up.action === 'remove' ? 'on' : ''}" onclick="upSetAction('remove')">Retirer de la liste</button>
-        <button class="${up.action === 'replace' ? 'on' : ''}" onclick="upSetAction('replace')">Remplacer la liste</button>
-      </div>
-    </div>` : '';
+  const T = ['Ajouter des gènes', 'Les gènes reconnus seront ajoutés à la liste.', 'Ajouter'];
+  const actionSeg = `<div class="alert info">${T[1]}</div>`;
   const tblM = `<table class="dt"><thead><tr><th rowspan="2">Identifiant soumis</th><th colspan="2" class="ctr">Correspondant à</th></tr>
       <tr><th>ID Ensembl</th><th>Symbole</th></tr></thead>
       <tbody>${up.matched.map(m => `<tr><td>${esc(m.entry)}</td><td class="mono">${m.ensg}</td><td>${m.symbol}</td></tr>`).join('')}</tbody></table>`;
@@ -690,7 +795,7 @@ function renderUpload(keepFocus) {
       <tbody>${up.unmatched.map(m => `<tr><td>${esc(m.entry)}</td></tr>`).join('')}</tbody></table>`;
   document.getElementById('dlgRoot').innerHTML = `<div class="ov2" onclick="closeUpload()"></div>
   <div class="dlg">
-    <div class="dlg-hd">Téléverser une liste de gènes</div>
+    <div class="dlg-hd">${T[0]}</div>
     <div class="dlg-bd">
       ${actionSeg}
       <div style="display:flex;gap:8px;align-items:center"><label class="lbl" style="margin:0">Copier-coller une liste d'identifiants ou téléverser un fichier</label>
@@ -717,30 +822,26 @@ function renderUpload(keepFocus) {
       </div>` : ''}
     </div>
     <div class="dlg-ft"><button class="btn outline" onclick="closeUpload()">Annuler</button>
-      <button class="btn primary" ${up.matched.length ? '' : 'disabled'} onclick="submitUpload()">Téléverser</button></div>
+      <button class="btn primary" ${up.matched.length ? '' : 'disabled'} onclick="submitUpload()">${T[2]}</button></div>
   </div>`;
   if (keepFocus) { const t = document.getElementById('upTa'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
 }
 function upDemo() {
-  const demo = {add: 'MYH3, ACTN2 TOR1AIP1\nJAG2 ENSG00000155657\nSEPN1 FOO1', remove: 'OBSCN\nGAA\nCHKB', replace: ''};
-  let v = up.ctx === 'create' ? 'KCNQ1 KCNH2 SCN5A KCNE1 KCNJ2 RYR2 CASQ2 CALM1 TRDN\nPKP2, DSP, DSG2, DSC2, JUP' : demo[up.action];
-  if (up.ctx === 'edit' && up.action === 'replace') v = cur(byCode(up.code)).genes.filter((g, i) => i % 9).join('\n') + '\nACTN2\nTOR1AIP1';
+  const v = up.ctx === 'create' ? 'KCNQ1 KCNH2 SCN5A KCNE1 KCNJ2 RYR2 CASQ2 CALM1 TRDN\nPKP2, DSP, DSG2, DSC2, JUP' : 'MYH3, ACTN2 TOR1AIP1\nJAG2 ENSG00000155657\nSEPN1 FOO1';
   up.value = v; matchIds(); renderUpload();
 }
 function submitUpload() {
   const syms = up.matched.map(m => m.symbol);
-  if (up.ctx === 'create') {
-    sheet.genes = syms; sheet.from = null; delete sheet.errors.genes; closeUpload(); renderSheet(); return;
+  if (up.ctx === 'create') {   // création : ajout à la liste en cours
+    const n0 = sheet.genes.length; sheet.genes = [...new Set([...sheet.genes, ...syms])];
+    sheet.from = sheet.from && n0 ? sheet.from : null; delete sheet.errors.genes; closeUpload(); renderSheet();
+    if (sheet.genes.length - n0 < syms.length) toast(`${syms.length - (sheet.genes.length - n0)} gène(s) déjà dans la liste.`, 'info');
+    return;
   }
-  const p = byCode(up.code), old = cur(p).genes;
-  let next, ignored = [];
-  if (up.action === 'add') { next = [...old]; syms.forEach(g => old.includes(g) ? ignored.push(g) : next.push(g)); }
-  else if (up.action === 'remove') { ignored = syms.filter(g => !old.includes(g)); next = old.filter(g => !syms.includes(g)); }
-  else next = [...syms];
-  const added = next.filter(g => !old.includes(g)), removed = old.filter(g => !next.includes(g));
-  const action = up.action; closeUpload();
-  if (!added.length && !removed.length) { toast('Aucun changement : la liste de gènes est identique à la version courante.', 'info'); return; }
-  askVersion(p, next, added, removed, ignored, action);
+  const e = sheet.ed, before = [...e.next];
+  const dup = syms.filter(g => before.includes(g)); e.next = [...new Set([...before, ...syms])];
+  const msg = `${plural(syms.length - dup.length, 'gène ajouté', 'gènes ajoutés')}` + (dup.length ? ` · déjà présents : ${dup.join(', ')}` : '');
+  e.chk.clear(); closeUpload(); rerenderGenes(); toast(msg, 'info');
 }
 
 /* ===================== Publication d'une version ===================== */
@@ -748,7 +849,7 @@ let pending = null;
 function askVersion(p, next, added, removed, ignored, action) {
   pending = {code: p.code, next, added, removed};
   const v = cur(p).v;
-  const big = removed.length >= 10 || (action === 'replace' && removed.length > 0);
+  const big = removed.length >= 10;
   dlg(`<div class="dlg-hd">Publier une nouvelle version ?</div>
     <div class="dlg-bd">
       <div style="display:flex;align-items:center;gap:10px;font-size:15px">
@@ -762,7 +863,7 @@ function askVersion(p, next, added, removed, ignored, action) {
           <div class="chips">${removed.map(g => `<span class="chip rem">${g}</span>`).join('') || '<span class="muted sm">—</span>'}</div></div>
       </div>
       ${ignored.length ? `<div class="muted sm">Ignorés (${action === 'add' ? 'déjà dans le panel' : 'absents du panel'}) : ${ignored.join(', ')}</div>` : ''}
-      <div><label class="lbl">Note de version</label>
+      <div><label class="lbl">Note de version <span class="muted" style="font-weight:400">(obligatoire)</span></label>
         <textarea class="ta" id="vNote" rows="2" placeholder="Motif du changement — ex. revue annuelle, PanelApp v4.2, demande du Dr X…"></textarea>
         <div class="ferr hidden" id="vNoteErr">Requis : décrivez le motif du changement.</div></div>
       <div class="alert info">La <b>v${v}</b> reste consultable, comparable et exportable dans l'historique des versions.</div>
@@ -777,7 +878,7 @@ function publishVersion() {
   if (!note) { document.getElementById('vNoteErr').classList.remove('hidden'); document.getElementById('vNote').classList.add('err'); return; }
   const p = byCode(pending.code), v = cur(p).v + 1;
   p.versions.push({v, date: TODAY, author: ME, note, added: pending.added, removed: pending.removed, genes: pending.next});
-  closeDlg(); renderList(); if (sheet?.code === p.code) { sheet.tab = 'versions'; renderSheet(); }
+  closeDlg(); renderList(); if (sheet?.code === p.code) { sheet.ed = null; sheet.tab = 'versions'; renderSheet(); }
   toast(`${p.code} : version v${v} publiée (+${pending.added.length} / −${pending.removed.length}).`);
 }
 
@@ -974,11 +1075,11 @@ function toast(msg, kind) {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (cmp?.open) { closeMenus(); return; }
-  if (document.getElementById('dlgRoot').innerHTML) closeDlg(); else if (sheet) closeSheet();
+  if (document.getElementById('dlgRoot').innerHTML) closeDlg(); else if (sheet) requestClose();
 });
 
 renderList();
-/* Liens directs pour la revue : #compare=MMG,DYSM · #panel=MMG · #versions=MMG */
+/* Liens directs pour la revue : #compare=MMG,DYSM · #panel=MMG · #versions=MMG · #liste=MMG (brouillon) · #upload=MMG */
 (function () {
   const h = decodeURIComponent(location.hash.slice(1)); const [k, v] = h.split('=');
   if (k === 'compare' && v) openCompare(v.split(',').map(c => { const [code, ver] = c.split('@'); return {code, v: +ver || cur(byCode(code)).v}; }));
@@ -987,7 +1088,11 @@ renderList();
   else if (k === 'rename' && byCode(v)) { openEdit(v, 'info'); sheet.draft.code = v + '_2'; renderSheet(); }
   else if (k === 'versions' && byCode(v)) openEdit(v, 'versions');
   else if (k === 'create') openCreate();
-  else if (k === 'upload' && byCode(v)) { openEdit(v, 'genes'); openUpload('edit', v); upDemo(); }
+  else if (k === 'upload' && byCode(v)) { openEdit(v, 'genes'); startGeneEdit(); openUpload('draft', null, 'add'); upDemo(); }
+  else if (k === 'liste' && byCode(v)) {   // brouillon de démonstration : 2 retraits, 2 ajouts
+    openEdit(v, 'genes'); startGeneEdit(); const e = sheet.ed;
+    const srt = [...e.base].sort(), rm = [srt[1], srt[5]]; e.next = e.next.filter(g => !rm.includes(g)); ['ACTN2', 'TOR1AIP1'].forEach(g => { if (!e.next.includes(g)) e.next.push(g); }); renderSheet();
+  }
 })();
 </script>
 </body>

@@ -70,6 +70,7 @@
         </ul></li>
       <li>Modifier le code, le libellé ou la description <b>ne crée pas de version</b>.</li>
       <li>Une soumission sans changement ne fait aucune requête (comme Organisations).</li>
+      <li>Ouvrir un panel (clic sur le code ou « Modifier ») ouvre directement son formulaire, comme pour les membres, organisations et rôles. Pas de mode « Voir » séparé. Supprimer est aussi offert dans le pied du formulaire ; Dupliquer reste dans le menu de la liste.</li>
       <li>Accès à la section : action <code>can_manage_analysis_catalog</code> (existe déjà, portée réseau). <span class="tag q">À TRANCHER</span></li>
     </ul>
   </div>
@@ -93,7 +94,14 @@
     <ul>
       <li>La création d'un panel crée la <b>v1</b> (note automatique « Version initiale. »).</li>
       <li><b>Tout changement de la liste de gènes crée une nouvelle version</b> : numéro = dernier + 1, séquentiel par panel, jamais réutilisé.</li>
-      <li>Trois opérations dans la modale : <b>Ajouter</b> à la liste, <b>Retirer</b> de la liste, <b>Remplacer</b> la liste.</li>
+      <li><b>Modification en brouillon</b>, dans l'onglet Gènes : la liste courante reste affichée et rien n'est enregistré avant la confirmation.
+        <ul>
+          <li><b>Retirer</b> : bouton sur chaque gène, ou cases à cocher puis « Retirer la sélection » (toujours affiché, désactivé sans sélection ; le compteur au-dessus du tableau indique « N gènes sélectionnés » avec « Effacer la sélection », comme les tableaux de Radiant). Un gène retiré reste affiché en rouge, avec le badge « Retiré » et « Annuler » (comme pour un ajout).</li>
+          <li><b>Ajouter</b> : bouton « + Ajouter des gènes », qui ouvre la modale de Radiant (coller une liste ou téléverser un fichier). Les gènes ajoutés s'affichent en vert ; « Annuler » retire un ajout.</li>
+          <li>Filtre par gène ; les gènes ajoutés (vert) et retirés (rouge, badge « Retiré ») restent visibles dans la liste.</li>
+          <li>Quitter le brouillon (fermer, changer d'onglet, « Annuler les modifications ») avec des changements non enregistrés demande une confirmation.</li>
+        </ul></li>
+      <li>« Enregistrer… » ouvre le <b>récapitulatif</b> : gènes ajoutés en vert, retirés en rouge, version vN → vN+1, note de version, puis confirmation.</li>
       <li>Les gènes ajoutés et retirés sont <b>calculés automatiquement</b> (différence avec la version précédente). Si la différence est vide : <b>aucune version</b>, simple message.</li>
       <li>La <b>note de version</b> (motif du changement) est <b>obligatoire</b> ; la date et l'auteur sont enregistrés automatiquement.</li>
       <li>Avertissement avant publication si ≥ 10 gènes sont retirés, ou si un remplacement retire des gènes. <span class="tag q">SEUIL PROPOSÉ</span></li>

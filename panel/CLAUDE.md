@@ -38,6 +38,13 @@ côté du titre de la liste. **À tenir synchronisée** avec la maquette et avec
   caractères Unicode en guise d'icônes.
 - **Suppression** = `AlertDialog` de Radiant (`alertDialog.open({ type: 'error', … })` : icône
   CircleX, titre, description, Annuler / action destructive).
+- **Badges** = `Badge` de Radiant (`components/base/shadcn/badge.tsx`, aligné le 2026-12-20) : sans
+  bordure, `text-xs font-medium`, couleurs du thème (`green` = green-300/20 sur green-800, `red` =
+  red-400/20 sur red-700, `secondary` = slate-100 sur radiant-950, `default` = primary plein). Numéros
+  de version en `secondary` ; `default` réservé à « Courante » et à la nouvelle version du récapitulatif.
+  Les étiquettes de gènes (`.chip`, `.chip.add`, `.chip.rem`) suivent les mêmes variantes.
+- **Jamais de rayure** (`line-through`) sur les gènes retirés (demande du 2026-12-20) : le rouge et le
+  badge « Retiré » suffisent.
 - La comparaison garde volontairement sa forme propre (voir « Comparer » plus bas).
 
 ## Modèle actuel vs proposé
@@ -74,6 +81,22 @@ Proposé par la maquette (à valider avec l'équipe back) :
   Exporter la sélection).
 - **Ajouter** (Sheet) : code (majuscules, unique), libellé (requis), description,
   puis liste de gènes via la modale → crée la **v1**. **Dupliquer** préremplit ce formulaire.
+- **Pas de « Voir »** (essai d'une fiche en lecture seule abandonné le 2026-12-19 : la différence avec
+  Modifier n'était pas comprise). Comme Membres / Organisations / Rôles de Radiant : clic sur le code ou
+  « Modifier » = **formulaire** directement. Pied de l'onglet Informations calqué sur `user-form-sheet.tsx` :
+  à gauche `Supprimer`, à droite `Annuler` · `Enregistrer` ; aucun bouton dans l'en-tête.
+  **Onglet Gènes** (même règle) : barre du haut = outils sur le tableau seulement (filtre, export ; en
+  modification : Retirer la sélection, + Ajouter des gènes). Pied en consultation : `Supprimer` à gauche, `Fermer` ·
+  `Modifier la liste de gènes` à droite ; en modification, ce bouton devient `Enregistrer…` au même endroit
+  (compteur +a / −r à gauche à la place de Supprimer).
+  **Onglet Versions** (même règle, 2026-12-20) : pied `Supprimer` à gauche, `Fermer` à droite (pas d'action
+  principale) ; case « tout » sans libellé, compteur « N versions » / « N versions sélectionnées · Effacer
+  la sélection » ; `Comparer` et `Exporter (Excel)` toujours affichés, grisés avec infobulle
+  (« Sélectionner au moins 2 versions » / « Sélectionner au moins une version »).
+  **Sélection** (calquée sur le tableau des variants, `data-table-selection-summary.tsx`) : au-dessus du
+  tableau, le compteur « N gènes » / « N affichés sur T » devient « N gènes sélectionnés · Effacer la
+  sélection » ; « Retirer la sélection » est toujours affiché, désactivé (infobulle « Sélectionner au moins
+  un gène ») tant que rien n'est coché.
 - **Modifier** (Sheet à onglets) : *Informations* (formulaire) · *Gènes* (table filtrable, colonne
   « Présent depuis vN », Exporter, Modifier la liste) · *Versions* (historique, note, gènes
   +ajoutés / −retirés ; cases à cocher + deux boutons en haut : « Comparer » (dès 2 versions, ferme le
@@ -81,9 +104,15 @@ Proposé par la maquette (à valider avec l'équipe back) :
   plus de liens « Comparer… » / « Excel » par version depuis le 2026-12-17).
 - **Pas de restauration** d'une ancienne version (décision du 2026-12-05) : l'historique sert à
   consulter, comparer et exporter.
-- **Modifier la liste** : la modale de Radiant **+ un segment ajouté** (Ajouter / Retirer / Remplacer
-  la liste) → dialogue **« Publier une nouvelle version ? »** (vN → vN+1, diff, avertissement si
-  beaucoup de retraits, **note de version obligatoire**). Aucun changement → toast, pas de version.
+- **Modifier la liste** (refonte du 2026-12-19, suite à un commentaire de relecture : « il faut se
+  souvenir des noms à supprimer ») : **brouillon en place** dans l'onglet Gènes (`startGeneEdit`,
+  `sheet.ed = {base, next, chk}`). Retrait par gène (corbeille) ou par cases à cocher, retirés
+  affichés en rouge (sans rayure) avec « Annuler » (comme pour un ajout), ajoutés en vert ; « + Ajouter des gènes » ouvre la modale
+  de Radiant (`openUpload('draft', null, 'add')`). Retirés le 2026-12-19/20 : case « Changements
+  seulement » et menu ⋮ (Retirer une liste… / Remplacer toute la liste…). Pied : +n / −n, Annuler les modifications, Enregistrer… → dialogue
+  « Publier une nouvelle version ? » (récapitulatif rouge/vert + note obligatoire). Sortie protégée par
+  `guard()` (fermeture, onglet, Échap). La modale ne fait plus qu'ajouter.
+  Création : puces retirables (×) + « Ajouter des gènes ». État d'avant : tag git **`panel-avant-edition-liste`**.
 - **Code et ID interne** : le code se modifie dans l'onglet Informations comme le libellé (pas de
   nouvelle version). L'ID interne est affiché (en-tête du Sheet + sous le champ). Changer le code
   affiche un avertissement : l'historique des versions reste rattaché, mais les **exports déjà faits** et les
@@ -104,7 +133,7 @@ Proposé par la maquette (à valider avec l'équipe back) :
   Venn et la liste des intersections ont été retirés** de l'écran le 2026-12-17 à la demande de
   l'utilisateur (ne pas les remettre).
 
-Liens directs pour la revue : `#panel=MMG`, `#edit=MMG`, `#rename=MMG` (code modifié, avertissement visible), `#versions=MMG`, `#create`, `#upload=MMG` (modale
+Liens directs pour la revue : `#panel=MMG`, `#edit=MMG`, `#rename=MMG` (code modifié, avertissement visible), `#versions=MMG`, `#create`, `#liste=MMG` (brouillon de démo : 2 retirés, 2 ajoutés), `#upload=MMG` (brouillon + modale d'ajout
 préremplie), `#compare=MMG,DYSM,MYOC`, `#compare=MITN@1,MITN@3`.
 
 ## Données
