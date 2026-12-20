@@ -43,8 +43,18 @@ côté du titre de la liste. **À tenir synchronisée** avec la maquette et avec
   red-400/20 sur red-700, `secondary` = slate-100 sur radiant-950, `default` = primary plein). Numéros
   de version en `secondary` ; `default` réservé à « Courante » et à la nouvelle version du récapitulatif.
   Les étiquettes de gènes (`.chip`, `.chip.add`, `.chip.rem`) suivent les mêmes variantes.
-- **Jamais de rayure** (`line-through`) sur les gènes retirés (demande du 2026-12-20) : le rouge et le
-  badge « Retiré » suffisent.
+- **Alignement général sur Radiant** (2026-12-20, consigne : ne pas inventer ce que Radiant a déjà) :
+  infobulles = `Tooltip` (bulle foncée, attribut `data-tip` + petit script, plus de `title` natif) ;
+  cases à cocher = `Checkbox` ; alertes = `Alert` bordered avec icône (info / warning / error) ;
+  notifications = `Toaster` (sonner, icône colorée) ; onglets du Sheet = `TabsNav` (compte en Badge
+  secondary) ; « Tous / Communs / Différences » et onglets de la modale = `Tabs` ; menus = `DropdownMenu` ;
+  « Retirer la sélection » = `Button` variant `red` ; vides = `Empty` (« Aucun résultat » / « Ajuster vos
+  filtres et essayer à nouveau. ») ; compteurs au-dessus des tableaux (`data-table-index-result`,
+  `results_filtered`) ; retour de la comparaison = `BackLink` + séparateur ; choix des panels =
+  `FilterButton` (pointillés, PlusCircle, compte en badge) ; ensembles comparés = `Badge` secondary
+  cliquable + fermable. **Sans équivalent dans Radiant (conservés)** : pastilles de présence de la
+  comparaison, lignes vertes / rouges du brouillon, cartes de version.
+- **Jamais de rayure** (`line-through`) sur les gènes retirés (demande du 2026-12-20).
 - La comparaison garde volontairement sa forme propre (voir « Comparer » plus bas).
 
 ## Modèle actuel vs proposé
@@ -77,8 +87,9 @@ Proposé par la maquette (à valider avec l'équipe back) :
   date de création. Colonnes **Panel** (par code) et **Créé le** triables avec l'icône de
   `TableHeaderActions` de Radiant (`ArrowDownUp` atténué, toujours visible — Radiant ne l'affiche qu'au survol, jugé trop discret — → `ArrowUp` → `ArrowDown` → ordre
   initial ; infobulle Trier / Croissant / Décroissant). Recherche par code (y compris ancien), libellé **ou symbole de gène exact**
-  (« ✓ contient RYR1 »). Cases à cocher → barre de sélection (Comparer dès 2,
-  Exporter la sélection).
+  (« ✓ contient RYR1 »). Cases à cocher → au-dessus du tableau, comme la DataTable de Radiant : compteur « 15 panels » /
+  « 3 affichés sur 15 » / « 2 panels sélectionnés · Effacer la sélection », et `Comparer` (dès 2) ·
+  `Exporter (Excel)` toujours affichés, grisés avec infobulle (bandeau bleu retiré le 2026-12-20).
 - **Ajouter** (Sheet) : code (majuscules, unique), libellé (requis), description,
   puis liste de gènes via la modale → crée la **v1**. **Dupliquer** préremplit ce formulaire.
 - **Pas de « Voir »** (essai d'une fiche en lecture seule abandonné le 2026-12-19 : la différence avec
@@ -106,12 +117,17 @@ Proposé par la maquette (à valider avec l'équipe back) :
   consulter, comparer et exporter.
 - **Modifier la liste** (refonte du 2026-12-19, suite à un commentaire de relecture : « il faut se
   souvenir des noms à supprimer ») : **brouillon en place** dans l'onglet Gènes (`startGeneEdit`,
-  `sheet.ed = {base, next, chk}`). Retrait par gène (corbeille) ou par cases à cocher, retirés
-  affichés en rouge (sans rayure) avec « Annuler » (comme pour un ajout), ajoutés en vert ; « + Ajouter des gènes » ouvre la modale
+  `sheet.ed = {base, next, chk}`). Retrait par gène (corbeille) ou par cases à cocher : retirés affichés en rouge
+  (badge « Retiré », sans rayure) avec « Annuler », ajoutés en vert (badge « Ajouté ») avec « Annuler ».
+  **À l'étude** : une variante sans couleur (gène retiré qui disparaît, ajouté qui apparaît sans couleur,
+  pour éviter un composant absent de Radiant) a été essayée le 2026-12-20 puis mise de côté, car les ajouts ne
+  se voyaient plus ; pistes : badge « Ajouté » dans « Présent depuis » + notification nommant au plus 5 gènes.
+  Tag git **`panel-lignes-colorees`** = commit `65d91bf` (avant l'alignement général). « + Ajouter des gènes » ouvre la modale
   de Radiant (`openUpload('draft', null, 'add')`). Retirés le 2026-12-19/20 : case « Changements
   seulement » et menu ⋮ (Retirer une liste… / Remplacer toute la liste…). Pied : +n / −n, Annuler les modifications, Enregistrer… → dialogue
   « Publier une nouvelle version ? » (récapitulatif rouge/vert + note obligatoire). Sortie protégée par
-  `guard()` (fermeture, onglet, Échap). La modale ne fait plus qu'ajouter.
+  `guard()` (fermeture, onglet, Échap). La modale ne fait plus qu'ajouter ; titre « Téléverser une liste de gènes » et bouton « Téléverser »
+  comme dans Radiant (2026-12-20) ; seul le bouton « Exemple » (aide de démonstration) lui est propre.
   Création : puces retirables (×) + « Ajouter des gènes ». État d'avant : tag git **`panel-avant-edition-liste`**.
 - **Code et ID interne** : le code se modifie dans l'onglet Informations comme le libellé (pas de
   nouvelle version). L'ID interne est affiché (en-tête du Sheet + sous le champ). Changer le code
@@ -126,14 +142,14 @@ Proposé par la maquette (à valider avec l'équipe back) :
   ensembles, puis une feuille de gènes par ensemble. Plus de feuille *Intersections* ni « info »,
   ni de colonne « Intersection » dans la *Vue combinée*.
 - **Comparer** : **nombre quelconque** d'ensembles « panel + version » (limite de 4 levée le 2026-12-17).
-  Sélection compacte : bouton « Choisir les panels (N) » (liste à cocher + recherche) et une étiquette par
+  Sélection compacte : bouton « Panels » façon `FilterButton` (liste à cocher + recherche) et un badge par
   panel, dont le menu coche une ou plusieurs **versions** ; repli au-delà de 8 (`CHIPS_MAX`). Une seule
   couleur (plus de couleur par panel). Sous les sélecteurs : tableau gènes × panels avec les
   décomptes-filtres Tous / Communs à tous / Différences, filtre par gène, export Excel. Le **diagramme de
   Venn et la liste des intersections ont été retirés** de l'écran le 2026-12-17 à la demande de
   l'utilisateur (ne pas les remettre).
 
-Liens directs pour la revue : `#panel=MMG`, `#edit=MMG`, `#rename=MMG` (code modifié, avertissement visible), `#versions=MMG`, `#create`, `#liste=MMG` (brouillon de démo : 2 retirés, 2 ajoutés), `#upload=MMG` (brouillon + modale d'ajout
+Liens directs pour la revue : `#panel=MMG`, `#edit=MMG`, `#rename=MMG` (code modifié, avertissement visible), `#versions=MMG`, `#create`, `#liste=MMG` (brouillon de démo : 2 retirés, 2 ajoutés ; voir le pied et le récapitulatif), `#upload=MMG` (brouillon + modale d'ajout
 préremplie), `#compare=MMG,DYSM,MYOC`, `#compare=MITN@1,MITN@3`.
 
 ## Données
