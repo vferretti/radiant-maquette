@@ -242,11 +242,6 @@
   .chip.rem{background:rgba(248,113,113,.2);color:#b91c1c}               /* = Badge red */
 
   /* modification de la liste de gènes (brouillon) */
-  .dt tr.g-ad td{background:var(--ok-bg)}
-  .dt tr.g-rm td{background:var(--err-bg)}
-  .dt tr.g-rm td b{color:var(--err)}
-  .dt tr.g-rm td.mono{color:#b91c1c;opacity:.7}
-  .dt tbody tr.g-ad:hover td{background:#dcfce7} .dt tbody tr.g-rm:hover td{background:#fee2e2}
   .ed-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
   .ed-sub{display:flex;gap:14px;align-items:center;margin-bottom:10px;font-size:13px}
   .sel-sum{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-fg)}
@@ -603,9 +598,10 @@ function genesTab(p) {
     </div>`;
 }
 /* ===================== Modification de la liste de gènes =====================
-   Brouillon en place dans l'onglet Gènes : la liste reste visible, chaque gène se retire d'un clic
-   (ou en lot par cases à cocher), « + Ajouter des gènes » ouvre la modale de Radiant. Les retraits restent
-   affichés (en rouge, « Annuler ») et les ajouts en vert. Rien n'est enregistré avant la confirmation. */
+   Brouillon en place dans l'onglet Gènes : chaque gène se retire d'un clic (ou en lot par cases à cocher) et
+   disparaît de la liste ; « + Ajouter des gènes » ouvre la modale de Radiant et les gènes ajoutés apparaissent
+   simplement dans la liste. Aucune couleur de ligne : une notification (Toaster) confirme chaque retrait et
+   chaque ajout, le pied résume +a / −r et le récapitulatif détaille les changements. */
 function startGeneEdit() {
   const g = cur(byCode(sheet.code)).genes;
   sheet.tab = 'genes'; sheet.gq = ''; sheet.ed = {base: [...g], next: [...g], chk: new Set()};
@@ -618,12 +614,14 @@ function rerenderGenes() {
   const y = document.getElementById('gtbl')?.scrollTop || 0;
   renderSheet(); const t = document.getElementById('gtbl'); if (t) t.scrollTop = y;
 }
-function edRemove(gs) { sheet.ed.next = sheet.ed.next.filter(g => !gs.includes(g)); gs.forEach(g => sheet.ed.chk.delete(g)); rerenderGenes(); }
-function edRestore(g) { if (!sheet.ed.next.includes(g)) sheet.ed.next.push(g); rerenderGenes(); }
+function edRemove(gs) {
+  sheet.ed.next = sheet.ed.next.filter(g => !gs.includes(g)); gs.forEach(g => sheet.ed.chk.delete(g)); rerenderGenes();
+  toast(plural(gs.length, 'gène retiré', 'gènes retirés'), 'info');
+}
 function edCheck(g, on) { on ? sheet.ed.chk.add(g) : sheet.ed.chk.delete(g); rerenderGenes(); }
 function edRows() {
   const e = sheet.ed, q = sheet.gq.toUpperCase();
-  return [...new Set([...e.base, ...e.next])].sort().map(g => ({g, st: !e.next.includes(g) ? 'rm' : !e.base.includes(g) ? 'ad' : ''}))
+  return [...e.next].sort().map(g => ({g}))
     .filter(r => (!q || r.g.toUpperCase().includes(q) || ensOf(r.g).includes(q)));
 }
 function edClearSel() { sheet.ed.chk.clear(); rerenderGenes(); }
@@ -633,10 +631,10 @@ function genesCount(shown, total, nsel) {
   if (nsel) return `<span class="sel-sum">${plural(nsel, 'gène sélectionné', 'gènes sélectionnés')}<button class="btn link" onclick="edClearSel()">Effacer la sélection</button></span>`;
   return `<span class="sel-sum">${shown === total ? plural(total, 'gène', 'gènes') : `${shown} affichés sur ${total}`}</span>`;
 }
-function edCheckAll(on) { edRows().filter(r => r.st !== 'rm').forEach(r => on ? sheet.ed.chk.add(r.g) : sheet.ed.chk.delete(r.g)); rerenderGenes(); }
+function edCheckAll(on) { edRows().forEach(r => on ? sheet.ed.chk.add(r.g) : sheet.ed.chk.delete(r.g)); rerenderGenes(); }
 function genesEditTab(p) {
   const e = sheet.ed, since = addedIn(p), rows = edRows(), n = e.chk.size;
-  const pickable = rows.filter(r => r.st !== 'rm');
+  const pickable = rows;
   return `
     <div class="ed-tools">
       <div class="inp-wrap" style="width:220px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -646,20 +644,17 @@ function genesEditTab(p) {
       <button class="btn primary sm" onclick="openUpload('draft',null,'add')"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>Ajouter des gènes</button>
     </div>
     <div class="ed-sub">
-      ${genesCount(rows.filter(r => r.st !== 'rm').length, e.next.length, n)}
+      ${genesCount(rows.length, e.next.length, n)}
     </div>
     <div class="tbl-wrap" id="gtbl" style="max-height:calc(100vh - 330px)">
       <table class="dt"><thead><tr>
         <th style="width:34px"><input type="checkbox" data-tip="Sélectionner les gènes affichés" ${pickable.length && pickable.every(r => e.chk.has(r.g)) ? 'checked' : ''} onchange="edCheckAll(this.checked)"></th>
-        <th>Symbole</th><th>ID Ensembl</th><th>Statut</th><th style="width:110px"></th></tr></thead>
-      <tbody>${rows.map(({g, st}) => `<tr class="${st ? 'g-' + st : ''}">
-        <td>${st === 'rm' ? '' : `<input type="checkbox" ${e.chk.has(g) ? 'checked' : ''} onchange="edCheck('${g}',this.checked)">`}</td>
+        <th>Symbole</th><th>ID Ensembl</th><th>Statut</th><th style="width:60px"></th></tr></thead>
+      <tbody>${rows.map(({g}) => `<tr>
+        <td><input type="checkbox" ${e.chk.has(g) ? 'checked' : ''} onchange="edCheck('${g}',this.checked)"></td>
         <td><b>${g}</b></td><td class="mono">${ensOf(g) || '<span class="muted">—</span>'}</td>
-        <td>${st === 'rm' ? '<span class="badge red">Retiré</span>' : st === 'ad' ? '<span class="badge green">Ajouté</span>'
-          : `<span class="muted sm">depuis v${since[g]}</span>`}</td>
-        <td class="ctr">${st === 'rm' ? `<button class="btn ghost xs" data-tip="Annuler le retrait" onclick="edRestore('${g}')">${ic('x')}Annuler</button>`
-          : st === 'ad' ? `<button class="btn ghost xs" data-tip="Annuler l'ajout" onclick="edRemove(['${g}'])">${ic('x')}Annuler</button>`
-          : `<button class="btn ghost icon xs" data-tip="Retirer ${g}" aria-label="Retirer ${g}" onclick="edRemove(['${g}'])">${ic('trash')}</button>`}</td>
+        <td>${since[g] ? `<span class="muted sm">depuis v${since[g]}</span>` : ''}</td>
+        <td class="ctr"><button class="btn ghost icon xs" data-tip="Retirer ${g}" aria-label="Retirer ${g}" onclick="edRemove(['${g}'])">${ic('trash')}</button></td>
       </tr>`).join('') || `<tr><td colspan="5"><div class="empty"><div class="et">Aucun résultat</div><div class="ed">Ajuster vos filtres et essayer à nouveau.</div></div></td></tr>`}</tbody></table>
     </div>`;
 }

@@ -96,9 +96,9 @@
       <li><b>Tout changement de la liste de gènes crée une nouvelle version</b> : numéro = dernier + 1, séquentiel par panel, jamais réutilisé.</li>
       <li><b>Modification en brouillon</b>, dans l'onglet Gènes : la liste courante reste affichée et rien n'est enregistré avant la confirmation.
         <ul>
-          <li><b>Retirer</b> : bouton sur chaque gène, ou cases à cocher puis « Retirer la sélection » (toujours affiché, désactivé sans sélection ; le compteur au-dessus du tableau indique « N gènes sélectionnés » avec « Effacer la sélection », comme les tableaux de Radiant). Un gène retiré reste affiché en rouge, avec le badge « Retiré » et « Annuler » (comme pour un ajout).</li>
-          <li><b>Ajouter</b> : bouton « + Ajouter des gènes », qui ouvre la modale de Radiant (coller une liste ou téléverser un fichier). Les gènes ajoutés s'affichent en vert ; « Annuler » retire un ajout.</li>
-          <li>Filtre par gène ; les gènes ajoutés (vert) et retirés (rouge, badge « Retiré ») restent visibles dans la liste.</li>
+          <li><b>Retirer</b> : bouton sur chaque gène, ou cases à cocher puis « Retirer la sélection » (toujours affiché, désactivé sans sélection ; le compteur au-dessus du tableau indique « N gènes sélectionnés » avec « Effacer la sélection », comme les tableaux de Radiant). Un gène retiré disparaît de la liste ; une notification « N gènes retirés » s'affiche quelques secondes.</li>
+          <li><b>Ajouter</b> : bouton « + Ajouter des gènes », qui ouvre la modale de Radiant (coller une liste ou téléverser un fichier). Les gènes ajoutés apparaissent simplement dans la liste (sans couleur) ; une notification « x gènes ajoutés, y gènes déjà présents » s'affiche quelques secondes.</li>
+          <li>Filtre par gène. Pas de couleur ni d'« Annuler » par ligne : le pied résume « +N ajoutés / −N retirés » et le récapitulatif de confirmation détaille les changements.</li>
           <li>« Enregistrer… » est désactivé si la liste ne contient plus aucun gène (infobulle « Le panel doit contenir au moins un gène ») : une version ne peut pas être vide, comme à la création.</li>
           <li>« Annuler » abandonne le brouillon <b>sans confirmation</b> et revient à la liste enregistrée, en lecture seule. Fermer le formulaire (X, Échap) ou changer d'onglet l'abandonne aussi sans confirmation, comme pour l'onglet Informations.</li>
         </ul></li>

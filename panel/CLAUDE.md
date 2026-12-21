@@ -53,7 +53,7 @@ côté du titre de la liste. **À tenir synchronisée** avec la maquette et avec
   `results_filtered`) ; retour de la comparaison = `BackLink` + séparateur ; choix des panels =
   `FilterButton` (pointillés, PlusCircle, compte en badge) ; ensembles comparés = `Badge` secondary
   cliquable + fermable. **Sans équivalent dans Radiant (conservés)** : pastilles de présence de la
-  comparaison, lignes vertes / rouges du brouillon, cartes de version.
+  comparaison, cartes de version.
 - **Jamais de rayure** (`line-through`) sur les gènes retirés (demande du 2026-12-20).
 - La comparaison garde volontairement sa forme propre (voir « Comparer » plus bas).
 
@@ -117,12 +117,12 @@ Proposé par la maquette (à valider avec l'équipe back) :
   consulter, comparer et exporter.
 - **Modifier la liste** (refonte du 2026-12-19, suite à un commentaire de relecture : « il faut se
   souvenir des noms à supprimer ») : **brouillon en place** dans l'onglet Gènes (`startGeneEdit`,
-  `sheet.ed = {base, next, chk}`). Retrait par gène (corbeille) ou par cases à cocher : retirés affichés en rouge
-  (badge « Retiré », sans rayure) avec « Annuler », ajoutés en vert (badge « Ajouté ») avec « Annuler ».
-  **À l'étude** : une variante sans couleur (gène retiré qui disparaît, ajouté qui apparaît sans couleur,
-  pour éviter un composant absent de Radiant) a été essayée le 2026-12-20 puis mise de côté, car les ajouts ne
-  se voyaient plus ; pistes : badge « Ajouté » dans « Présent depuis » + notification nommant au plus 5 gènes.
-  Tag git **`panel-lignes-colorees`** = commit `65d91bf` (avant l'alignement général). « + Ajouter des gènes » ouvre la modale
+  `sheet.ed = {base, next, chk}`). Retrait par gène (corbeille) ou par cases à cocher : le gène **disparaît** de la
+  liste et une notification (Toaster) « N gènes retirés » s'affiche quelques secondes ; les gènes ajoutés
+  **apparaissent** simplement, avec la notification « x gènes ajoutés, y gènes déjà présents ». **Plus de lignes
+  colorées ni d'« Annuler » par ligne** (décision du 2026-12-21 ; pour revenir sur un retrait : rajouter le gène
+  ou « Annuler » au pied). L'ancienne version à lignes colorées reste au tag git **`panel-lignes-colorees`**
+  (commit `65d91bf`) et au commit `f966d94`. « + Ajouter des gènes » ouvre la modale
   de Radiant (`openUpload('draft', null, 'add')`). Retirés le 2026-12-19/20 : case « Changements
   seulement » et menu ⋮ (Retirer une liste… / Remplacer toute la liste…). Pied : badges +n / −n en `Badge size="lg"` de Radiant ; après un ajout, notification (Toaster) « x gènes ajoutés, y gènes déjà présents », sans liste de gènes ; Enregistrer… désactivé si la liste est vide (infobulle « Le panel doit contenir au moins un gène », 2026-12-21), « Annuler » (abandon direct, sans confirmation, retour à la liste en lecture seule — 2026-12-21), Enregistrer… → dialogue
   « Publier une nouvelle version ? » (récapitulatif rouge/vert, titres de colonnes = mêmes badges « +n ajoutés / −n retirés » que le pied via `cntBadge`, + note obligatoire). Fermer (X, Échap) ou changer
