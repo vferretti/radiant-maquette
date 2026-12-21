@@ -538,18 +538,9 @@ function openEdit(code, tab) {
   renderSheet();
 }
 function closeSheet() { sheet = null; document.getElementById('sheetRoot').innerHTML = ''; }
-/* Fermeture ou changement d'onglet demandés par l'utilisateur : protégés s'il reste des modifications de gènes non enregistrées. */
-function guard(next) {
-  if (!edDirty()) { if (sheet) sheet.ed = null; return next(); }
-  guardNext = next;
-  document.getElementById('dlgRoot').innerHTML = `<div class="ov2" onclick="closeDlg()"></div>
-    <div class="dlg adlg" role="alertdialog"><div class="row">${ic('info')}<div>
-      <div class="ttl">Abandonner les modifications ?</div>
-      <div class="desc">Les changements apportés à la liste de gènes n'ont pas été enregistrés et seront perdus.</div></div></div>
-      <div class="ft"><button class="btn outline" onclick="closeDlg()">Continuer la modification</button>
-        <button class="btn destructive" onclick="closeDlg();sheet.ed=null;guardNext()">Abandonner</button></div></div>`;
-}
-let guardNext = null;
+/* Fermeture (X, Échap) ou changement d'onglet : le brouillon de gènes est abandonné sans confirmation,
+   comme l'onglet Informations (décision du 2026-12-21). */
+function guard(next) { if (sheet) sheet.ed = null; return next(); }
 const requestClose = () => guard(closeSheet);
 function setTab(t) { guard(() => { sheet.tab = t; renderSheet(); }); }
 function bindDraft(k, el) { sheet.draft[k] = el.value; }

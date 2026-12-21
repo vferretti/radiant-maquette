@@ -125,8 +125,9 @@ Proposé par la maquette (à valider avec l'équipe back) :
   Tag git **`panel-lignes-colorees`** = commit `65d91bf` (avant l'alignement général). « + Ajouter des gènes » ouvre la modale
   de Radiant (`openUpload('draft', null, 'add')`). Retirés le 2026-12-19/20 : case « Changements
   seulement » et menu ⋮ (Retirer une liste… / Remplacer toute la liste…). Pied : badges +n / −n en `Badge size="lg"` de Radiant ; après un ajout, notification (Toaster) « x gènes ajoutés, y gènes déjà présents », sans liste de gènes ; Enregistrer… désactivé si la liste est vide (infobulle « Le panel doit contenir au moins un gène », 2026-12-21), « Annuler » (abandon direct, sans confirmation, retour à la liste en lecture seule — 2026-12-21), Enregistrer… → dialogue
-  « Publier une nouvelle version ? » (récapitulatif rouge/vert, titres de colonnes = mêmes badges « +n ajoutés / −n retirés » que le pied via `cntBadge`, + note obligatoire). Sortie protégée par
-  `guard()` (fermeture, onglet, Échap). La modale ne fait plus qu'ajouter ; titre « Téléverser une liste de gènes » et bouton « Téléverser »
+  « Publier une nouvelle version ? » (récapitulatif rouge/vert, titres de colonnes = mêmes badges « +n ajoutés / −n retirés » que le pied via `cntBadge`, + note obligatoire). Fermer (X, Échap) ou changer
+  d'onglet abandonne le brouillon **sans confirmation**, comme l'onglet Informations (dialogue « Abandonner les
+  modifications ? » retiré le 2026-12-21). La modale ne fait plus qu'ajouter ; titre « Téléverser une liste de gènes » et bouton « Téléverser »
   comme dans Radiant (2026-12-20) ; seul le bouton « Exemple » (aide de démonstration) lui est propre.
   Création : puces retirables (×) + « Ajouter des gènes ». État d'avant : tag git **`panel-avant-edition-liste`**.
 - **Code et ID interne** : le code se modifie dans l'onglet Informations comme le libellé (pas de
