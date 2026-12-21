@@ -46,7 +46,7 @@ côté du titre de la liste. **À tenir synchronisée** avec la maquette et avec
 - **Alignement général sur Radiant** (2026-12-20, consigne : ne pas inventer ce que Radiant a déjà) :
   infobulles = `Tooltip` (bulle foncée, attribut `data-tip` + petit script, plus de `title` natif) ;
   cases à cocher = `Checkbox` ; alertes = `Alert` bordered avec icône (info / warning / error) ;
-  notifications = `Toaster` (sonner, icône colorée) ; onglets du Sheet = `TabsNav` (compte en Badge
+  notifications = `Toaster` (sonner, icône colorée, en haut à droite comme `root.tsx`) ; onglets du Sheet = `TabsNav` (compte en Badge
   secondary) ; « Tous / Communs / Différences » et onglets de la modale = `Tabs` ; menus = `DropdownMenu` ;
   « Retirer la sélection » = `Button` variant `red` ; vides = `Empty` (« Aucun résultat » / « Ajuster vos
   filtres et essayer à nouveau. ») ; compteurs au-dessus des tableaux (`data-table-index-result`,
@@ -124,8 +124,8 @@ Proposé par la maquette (à valider avec l'équipe back) :
   se voyaient plus ; pistes : badge « Ajouté » dans « Présent depuis » + notification nommant au plus 5 gènes.
   Tag git **`panel-lignes-colorees`** = commit `65d91bf` (avant l'alignement général). « + Ajouter des gènes » ouvre la modale
   de Radiant (`openUpload('draft', null, 'add')`). Retirés le 2026-12-19/20 : case « Changements
-  seulement » et menu ⋮ (Retirer une liste… / Remplacer toute la liste…). Pied : +n / −n, Annuler les modifications, Enregistrer… → dialogue
-  « Publier une nouvelle version ? » (récapitulatif rouge/vert + note obligatoire). Sortie protégée par
+  seulement » et menu ⋮ (Retirer une liste… / Remplacer toute la liste…). Pied : badges +n / −n en `Badge size="lg"` de Radiant ; après un ajout, notification (Toaster) « x gènes ajoutés, y gènes déjà présents », sans liste de gènes ; Enregistrer… désactivé si la liste est vide (infobulle « Le panel doit contenir au moins un gène », 2026-12-21), « Annuler » (abandon direct, sans confirmation, retour à la liste en lecture seule — 2026-12-21), Enregistrer… → dialogue
+  « Publier une nouvelle version ? » (récapitulatif rouge/vert, titres de colonnes = mêmes badges « +n ajoutés / −n retirés » que le pied via `cntBadge`, + note obligatoire). Sortie protégée par
   `guard()` (fermeture, onglet, Échap). La modale ne fait plus qu'ajouter ; titre « Téléverser une liste de gènes » et bouton « Téléverser »
   comme dans Radiant (2026-12-20) ; seul le bouton « Exemple » (aide de démonstration) lui est propre.
   Création : puces retirables (×) + « Ajouter des gènes ». État d'avant : tag git **`panel-avant-edition-liste`**.

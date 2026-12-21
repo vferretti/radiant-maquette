@@ -99,7 +99,8 @@
           <li><b>Retirer</b> : bouton sur chaque gène, ou cases à cocher puis « Retirer la sélection » (toujours affiché, désactivé sans sélection ; le compteur au-dessus du tableau indique « N gènes sélectionnés » avec « Effacer la sélection », comme les tableaux de Radiant). Un gène retiré reste affiché en rouge, avec le badge « Retiré » et « Annuler » (comme pour un ajout).</li>
           <li><b>Ajouter</b> : bouton « + Ajouter des gènes », qui ouvre la modale de Radiant (coller une liste ou téléverser un fichier). Les gènes ajoutés s'affichent en vert ; « Annuler » retire un ajout.</li>
           <li>Filtre par gène ; les gènes ajoutés (vert) et retirés (rouge, badge « Retiré ») restent visibles dans la liste.</li>
-          <li>Quitter le brouillon (fermer, changer d'onglet, « Annuler les modifications ») avec des changements non enregistrés demande une confirmation.</li>
+          <li>« Enregistrer… » est désactivé si la liste ne contient plus aucun gène (infobulle « Le panel doit contenir au moins un gène ») : une version ne peut pas être vide, comme à la création.</li>
+          <li>« Annuler » abandonne le brouillon <b>sans confirmation</b> et revient à la liste enregistrée, en lecture seule. Fermer le formulaire ou changer d'onglet avec des changements non enregistrés demande une confirmation.</li>
         </ul></li>
       <li>« Enregistrer… » ouvre le <b>récapitulatif</b> : gènes ajoutés en vert, retirés en rouge, version vN → vN+1, note de version, puis confirmation.</li>
       <li>Les gènes ajoutés et retirés sont <b>calculés automatiquement</b> (différence avec la version précédente). Si la différence est vide : <b>aucune version</b>, simple message.</li>
