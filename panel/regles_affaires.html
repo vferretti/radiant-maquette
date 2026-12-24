@@ -98,11 +98,12 @@
         <ul>
           <li><b>Retirer</b> : bouton sur chaque gène, ou cases à cocher puis « Retirer la sélection » (toujours affiché, désactivé sans sélection ; le compteur au-dessus du tableau indique « N gènes sélectionnés » avec « Effacer la sélection », comme les tableaux de Radiant). Un gène retiré disparaît de la liste ; une notification « N gènes retirés » s'affiche quelques secondes.</li>
           <li><b>Ajouter</b> : bouton « + Ajouter des gènes », qui ouvre la modale de Radiant (coller une liste ou téléverser un fichier). Les gènes ajoutés apparaissent simplement dans la liste (sans couleur) ; une notification « x gènes ajoutés, y gènes déjà présents » s'affiche quelques secondes.</li>
-          <li>Filtre par gène. Pas de couleur ni d'« Annuler » par ligne : le pied résume « +N ajoutés / −N retirés » et le récapitulatif de confirmation détaille les changements.</li>
+          <li>Filtre par gène. Pas de couleur ni d'« Annuler » par ligne : le pied résume « x gènes ajoutés » / « y gènes retirés ».</li>
           <li>« Enregistrer… » est désactivé si la liste ne contient plus aucun gène (infobulle « Le panel doit contenir au moins un gène ») : une version ne peut pas être vide, comme à la création.</li>
           <li>« Annuler » abandonne le brouillon <b>sans confirmation</b> et revient à la liste enregistrée, en lecture seule. Fermer le formulaire (X, Échap) ou changer d'onglet l'abandonne aussi sans confirmation, comme pour l'onglet Informations.</li>
         </ul></li>
-      <li>« Enregistrer… » ouvre le <b>récapitulatif</b> : gènes ajoutés en vert, retirés en rouge, version vN → vN+1, note de version, puis confirmation.</li>
+      <li>« Enregistrer… » ouvre le <b>récapitulatif</b> : en tête « CODE vN (x gènes) → vN+1 (y gènes) », « x gènes ajoutés » / « y gènes retirés », un lien <b>« Détails »</b> (le même que dans l'historique des versions), replié par défaut, qui déplie la liste des gènes ajoutés et retirés, la note de version, puis confirmation.</li>
+      <li>L'<b>historique des versions</b> n'affiche que le nombre de gènes ajoutés et retirés par version (« x gènes ajoutés », « y gènes retirés ») ; un lien « Détails » à droite de ces nombres déplie la liste des gènes ajoutés et retirés de la version (replié par défaut). « Comparer » reste disponible pour comparer des versions non consécutives.</li>
       <li>Les gènes ajoutés et retirés sont <b>calculés automatiquement</b> (différence avec la version précédente). Si la différence est vide : <b>aucune version</b>, simple message.</li>
       <li>La <b>note de version</b> (motif du changement) est <b>obligatoire</b> ; la date et l'auteur sont enregistrés automatiquement.</li>
       <li>Avertissement avant publication si ≥ 10 gènes sont retirés, ou si un remplacement retire des gènes. <span class="tag q">SEUIL PROPOSÉ</span></li>

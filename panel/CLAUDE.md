@@ -1,7 +1,17 @@
 # `panel/` — Panels de gènes (Administration)
 
 Maquette d'une **nouvelle sous-section de l'Administration** de Radiant : le CRUD versionné des
-panels de gènes du réseau. Fichier de travail : `panels_radiant.html`. Les conventions
+panels de gènes du réseau. Fichier de travail : `panels_radiant.html`.
+**Changements de gènes (2026-12-24)** : libellés sans signe + / − partout (pied, dialogue, historique,
+notification) : « x gènes ajoutés », « y gènes retirés » (`cntLabel`). Le **dialogue de publication** et l'**historique des versions** affichent ces badges suivis d'un même lien
+« Détails › » (helpers `detLink` / `detLists` ; Button variant link, chevron › fermé / ⌄ ouvert, 16 px gris =
+événement de la ligne du temps de Radiant, `timeline/event.tsx`) qui déplie les gènes ajoutés / retirés, repliés
+par défaut (dialogue : `vDetails`, `vDetOpen` ; historique : `toggleVerDet`, `sheet.vdet`). Le dialogue a d'abord
+eu un encadré `CollapsibleCard`, remplacé par ce lien pour simplifier ; la `CollapsibleCard` (`.ccard` : chevron
+24 px à gauche du titre, 16 px gras, coins 12 px, `shadow-xs`) reste pour le « Résumé » de la modale de
+téléversement. Une variante « Nombres seulement » (sélecteur dev) a été essayée
+puis retirée le même jour.
+Les conventions
 transversales (HTML autonome, vérif headless, terminologie, partage) sont dans le `CLAUDE.md`
 **racine**.
 
@@ -109,8 +119,8 @@ Proposé par la maquette (à valider avec l'équipe back) :
   sélection » ; « Retirer la sélection » est toujours affiché, désactivé (infobulle « Sélectionner au moins
   un gène ») tant que rien n'est coché.
 - **Modifier** (Sheet à onglets) : *Informations* (formulaire) · *Gènes* (table filtrable, colonne
-  « Présent depuis vN », Exporter, Modifier la liste) · *Versions* (historique, note, gènes
-  +ajoutés / −retirés ; cases à cocher + deux boutons en haut : « Comparer » (dès 2 versions, ferme le
+  « Présent depuis vN », Exporter, Modifier la liste) · *Versions* (historique, note, badges
+  « x gènes ajoutés / y gènes retirés » sans liste de gènes ; cases à cocher + deux boutons en haut : « Comparer » (dès 2 versions, ferme le
   Sheet et ouvre la comparaison avec la sélection) et « Exporter (Excel) », via `exportSets` ;
   plus de liens « Comparer… » / « Excel » par version depuis le 2026-12-17).
 - **Pas de restauration** d'une ancienne version (décision du 2026-12-05) : l'historique sert à
@@ -125,7 +135,7 @@ Proposé par la maquette (à valider avec l'équipe back) :
   (commit `65d91bf`) et au commit `f966d94`. « + Ajouter des gènes » ouvre la modale
   de Radiant (`openUpload('draft', null, 'add')`). Retirés le 2026-12-19/20 : case « Changements
   seulement » et menu ⋮ (Retirer une liste… / Remplacer toute la liste…). Pied : badges +n / −n en `Badge size="lg"` de Radiant ; après un ajout, notification (Toaster) « x gènes ajoutés, y gènes déjà présents », sans liste de gènes ; Enregistrer… désactivé si la liste est vide (infobulle « Le panel doit contenir au moins un gène », 2026-12-21), « Annuler » (abandon direct, sans confirmation, retour à la liste en lecture seule — 2026-12-21), Enregistrer… → dialogue
-  « Publier une nouvelle version ? » (récapitulatif rouge/vert, titres de colonnes = mêmes badges « +n ajoutés / −n retirés » que le pied via `cntBadge`, + note obligatoire). Fermer (X, Échap) ou changer
+  « Publier une nouvelle version ? » (mêmes badges « x gènes ajoutés / y gènes retirés » que le pied via `cntBadges`, encadré « Détails » repliable avec les gènes, + note obligatoire). Fermer (X, Échap) ou changer
   d'onglet abandonne le brouillon **sans confirmation**, comme l'onglet Informations (dialogue « Abandonner les
   modifications ? » retiré le 2026-12-21). La modale ne fait plus qu'ajouter ; titre « Téléverser une liste de gènes » et bouton « Téléverser »
   comme dans Radiant (2026-12-20) ; seul le bouton « Exemple » (aide de démonstration) lui est propre.
